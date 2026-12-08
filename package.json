@@ -1,0 +1,24 @@
+{
+  "name": "ouse-embedded",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MCU 启动原理交互图鉴：ESP32 篇",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^5.5.2",
+    "antd": "^5.22.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.4.6"
+  }
+}
