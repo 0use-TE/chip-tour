@@ -169,7 +169,6 @@ export default function Landing() {
         </div>
       </Section>
 
-      <footer className="site-foot">ESP32 图解 · 给用 AI 写嵌入式代码的你</footer>
     </main>
   );
 }
