@@ -2,7 +2,9 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Routes, Route, useLocation, useNavigate, Navigate, NavLink } from 'react-router-dom';
 import { ConfigProvider, Spin } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import { ArrowLeftOutlined, DownOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, DownOutlined, SearchOutlined, MenuOutlined, CloseOutlined, BookOutlined, CheckOutlined } from '@ant-design/icons';
+import SearchBox from './SearchBox.jsx';
+import { markSeen, useProgress } from './lib/progress.js';
 import './landing/landing.css';
 import { TRACKS, ALL_DEEP, ADV_CHIPS, REDIRECTS, trackOf } from './content/tracks.js';
 
@@ -19,6 +21,7 @@ const Protocol = lazy(() => import('./pages/Protocol.jsx'));
 const Jtag = lazy(() => import('./pages/Jtag.jsx'));
 const Lesson = lazy(() => import('./lessons/Lesson.jsx'));
 const AdvPage = lazy(() => import('./pages/AdvPage.jsx'));
+const Glossary = lazy(() => import('./pages/Glossary.jsx'));
 
 const DEEP_EL = {
   '/chip/esp32/arch': <Arch />, '/chip/esp32/boot': <Boot />, '/chip/esp32/strapping': <Strapping />,
@@ -105,12 +108,48 @@ function NavGroup({ t, active, nav }) {
   );
 }
 
+function MobileNav({ open, onClose, nav }) {
+  if (!open) return null;
+  const go = (to) => { onClose(); nav(to); };
+  return (
+    <div className="m-nav" role="dialog" aria-label="全部栏目">
+      <div className="m-nav-head">
+        <b>全部栏目</b>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭"><CloseOutlined /></button>
+      </div>
+      <div className="m-nav-body">
+        <button type="button" className="m-nav-glossary" onClick={() => go('/glossary')}><BookOutlined /> 术语表</button>
+        {TRACKS.map((t) => (
+          <div key={t.id} className="m-nav-grp">
+            <button type="button" className="m-nav-t" onClick={() => go(t.path)}>{t.label}<span>{t.title}</span></button>
+            <div className="m-nav-items">
+              {t.items.filter((i) => !i.anchor).map((i) => <button key={i.to} type="button" onClick={() => go(i.to)}>{i.t}</button>)}
+              {t.deep && t.deep.map((i) => <button key={i.to} type="button" onClick={() => go(i.to)}>{i.t}（进阶）</button>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Header() {
   const loc = useLocation();
   const nav = useNavigate();
   const scrolled = useScrolled();
+  const [search, setSearch] = useState(false);
+  const [menu, setMenu] = useState(false);
   const onHome = loc.pathname === '/';
   const cur = trackOf(loc.pathname);
+  useEffect(() => {
+    const on = (e) => {
+      const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '');
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); setSearch(true); }
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, []);
+  useEffect(() => { setMenu(false); }, [loc.pathname]);
   return (
     <header className={`site-header ${scrolled || !onHome ? 'solid' : ''}`}>
       <button type="button" className="brand" onClick={() => (onHome ? window.scrollTo({ top: 0, behavior: 'smooth' }) : nav('/'))}>
@@ -120,6 +159,13 @@ function Header() {
       <nav className="site-nav" aria-label="栏目">
         {TRACKS.map((t) => <NavGroup key={t.id} t={t} active={cur?.id === t.id} nav={nav} />)}
       </nav>
+      <div className="hdr-tools">
+        <button type="button" className="icon-btn search-btn" onClick={() => setSearch(true)} aria-label="搜索"><SearchOutlined /><span>搜索</span><kbd>/</kbd></button>
+        <button type="button" className={`icon-btn gl-btn ${loc.pathname === '/glossary' ? 'on' : ''}`} onClick={() => nav('/glossary')} aria-label="术语表" title="术语表"><BookOutlined /></button>
+        <button type="button" className="icon-btn menu-btn" onClick={() => setMenu(true)} aria-label="全部栏目"><MenuOutlined /></button>
+      </div>
+      <SearchBox open={search} onClose={() => setSearch(false)} />
+      <MobileNav open={menu} onClose={() => setMenu(false)} nav={nav} />
     </header>
   );
 }
@@ -131,7 +177,8 @@ function DeepLayout({ path }) {
   const isChip = me.track === 'chip';
   const sibs = ALL_DEEP.filter((d) => d.track === me.track && (!isChip || d.chip === me.chip));
   const chipName = isChip && ADV_CHIPS.find(([c]) => c === me.chip)[1];
-  useEffect(() => { document.title = `${isChip ? `${chipName} ` : ''}${me.t} · chip-tour`; }, [me.t, chipName, isChip]);
+  const prog = useProgress();
+  useEffect(() => { document.title = `${isChip ? `${chipName} ` : ''}${me.t} · chip-tour`; markSeen(path); }, [me.t, chipName, isChip, path]);
   let body = DEEP_EL[path];
   if (!body) body = isChip ? <AdvPage chip={me.chip} slug={me.slug} /> : <Lesson path={path} />;
   return (
@@ -146,13 +193,23 @@ function DeepLayout({ path }) {
           </div>
         )}
         <div className="deep-tabs">
-          {sibs.map((d) => <NavLink key={d.to} to={d.to} className={({ isActive }) => (isActive ? 'on' : '')}>{d.t}</NavLink>)}
+          {sibs.map((d) => <NavLink key={d.to} to={d.to} className={({ isActive }) => (isActive ? 'on' : '')}>{prog.seen[d.to] && <CheckOutlined className="seen-ic" />}{d.t}</NavLink>)}
         </div>
       </div>
       {DEEP_EL[path] ? <div className="deep-note">进阶内容 · 不看也完全不影响上手</div> : null}
       {body}
     </div>
   );
+}
+
+class Boundary extends React.Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidUpdate(prev) { if (prev.k !== this.props.k && this.state.err) this.setState({ err: null }); }
+  render() {
+    if (this.state.err) return <div className="page-loading" style={{ flexDirection: 'column', gap: 8 }}><b>这一页出错了</b><span className="muted">{String(this.state.err.message || this.state.err)}</span></div>;
+    return this.props.children;
+  }
 }
 
 function ScrollTop() {
@@ -168,22 +225,24 @@ function ScrollTop() {
 }
 
 export default function App() {
+  const loc = useLocation();
   return (
     <ConfigProvider theme={themeCfg} locale={zhCN} button={{ autoInsertSpace: false }}>
       <Header />
       <ScrollTop />
-      <Suspense fallback={<div className="page-loading"><Spin /></div>}>
+      <Boundary k={loc.pathname}><Suspense fallback={<div className="page-loading"><Spin /></div>}>
         <Routes>
           <Route path="/" element={<HomeHub />} />
           <Route path="/chip" element={<Navigate to="/chip/esp32" replace />} />
           <Route path="/chip/compare" element={<ChipCompare />} />
+          <Route path="/glossary" element={<Glossary />} />
           <Route path="/chip/:chip" element={<ChipPage />} />
           {ALL_DEEP.map(({ to }) => <Route key={to} path={to} element={<DeepLayout path={to} />} />)}
           {TRACKS.filter((t) => t.id !== 'chip').map(({ id }) => id).map((id) => <Route key={id} path={`/${id}`} element={<TrackPage id={id} />} />)}
           {Object.entries(REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Suspense>
+      </Suspense></Boundary>
     </ConfigProvider>
   );
 }

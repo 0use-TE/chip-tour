@@ -19,6 +19,19 @@ export const TRACKS = [
     ],
   },
   {
+    id: 'mcu', label: '外设', path: '/mcu', prefix: '/mcu',
+    title: '片上外设：芯片里面的功能', icon: 'ram',
+    lede: 'GPIO、中断、定时器、ADC、DMA、低功耗……这些是 AI 写初始化代码时要配置的东西，配得对不对，你得看得懂。',
+    items: [
+      { to: '/mcu/gpio', t: 'GPIO 模式', d: '推挽、开漏、上拉、下拉、浮空' },
+      { to: '/mcu/interrupt', t: '中断', d: '和轮询比，为什么不会漏' },
+      { to: '/mcu/timer-pwm', t: '定时器和 PWM', d: 'PSC、ARR、CCR 怎么算' },
+      { to: '/mcu/adc', t: 'ADC', d: '电压变数字，高电压要分压' },
+      { to: '/mcu/dma', t: 'DMA', d: '让数据自己搬家' },
+      { to: '/mcu/lowpower', t: '低功耗', d: '睡眠模式和电池续航' },
+    ],
+  },
+  {
     id: 'circuit', label: '外围电路', path: '/circuit', prefix: '/circuit',
     title: '常用外围电路', icon: 'circuit',
     lede: '芯片自己什么都干不了，要靠周围一圈小电路：供电、复位、时钟、下载、驱动……这些 AI 看不见，得你自己懂。',
@@ -36,14 +49,14 @@ export const TRACKS = [
   {
     id: 'power', label: '供电', path: '/power', prefix: '/power',
     title: '供电：板子的一半', icon: 'power',
-    lede: '画板子主要就两件事：供电和信号。这一栏讲电：24V、12V 怎么一步步降到 5V、3.3V，降压芯片怎么选、外围怎么配、板子怎么画。',
+    lede: '画板子主要就两件事：供电和信号。这一栏讲电：先搞懂稳压和降压的原理，再选芯片、配外围、画板子，最后把它们组合成一整套供电方案。',
     items: [
-      { to: '/power/tree', t: '供电树', d: '24V → 12V → 5V → 3.3V，先画清楚' },
       { to: '/power/ldo-dcdc', t: 'LDO 还是 DC-DC', d: '压差、电流和发热' },
       { to: '/power/buck', t: '降压原理', d: '开关 + 电感，占空比和纹波' },
-      { to: '/power/buck-ic', t: '降压芯片怎么选', d: '24V、12V、5V 输入常用型号' },
       { to: '/power/buck-parts', t: '外围元件', d: '反馈电阻、电感、电容怎么定' },
+      { to: '/power/buck-ic', t: '降压芯片怎么选', d: '24V、12V、5V 输入常用型号' },
       { to: '/power/buck-layout', t: '电源布局', d: '大电流环越小越好' },
+      { to: '/power/tree', t: '供电树', d: '把前面的组合起来：24V → 12V → 5V → 3.3V' },
       { to: '/power/battery', t: '锂电池供电', d: '低压差、升压和充电' },
     ],
   },
@@ -59,6 +72,8 @@ export const TRACKS = [
       { to: '/bus/rs485', t: 'RS485', d: '差分、终端电阻和方向切换' },
       { to: '/bus/modbus', t: 'Modbus RTU', d: '一问一答，帧和 CRC' },
       { to: '/bus/can', t: 'CAN', d: '多主机和 ID 仲裁' },
+      { to: '/bus/wireless', t: '无线', d: 'Wi-Fi、蓝牙、LoRa、4G 怎么选' },
+      { to: '/bus/usb', t: 'USB 和 Type-C', d: 'CC 电阻、USB 转串口' },
     ],
   },
   {
@@ -111,6 +126,15 @@ export const TRACKS = [
       { to: '/ai/schematic-review', t: '让 AI 看原理图', d: '把电路描述清楚，让它帮你检查' },
       { to: '/ai/pcb-review', t: '让 AI 查 PCB', d: '截图 + 规则，让它找问题' },
       { to: '/ai/datasheet', t: '选型和查手册', d: '让 AI 帮你读几百页的数据手册' },
+    ],
+  },
+  {
+    id: 'project', label: '项目', path: '/project', prefix: '/project',
+    title: '完整项目：从需求到板子', icon: 'flag',
+    lede: '把前面的内容串起来：需求、框图、供电、主控、通信、画板、调试，一步一步做完一块板子。',
+    items: [
+      { to: '/project/sensor-node', t: 'RS485 温湿度采集器', d: '24V 供电、STM32、Modbus 从机' },
+      { to: '/project/car', t: '避障小车', d: '锂电池、电机驱动、蓝牙遥控' },
     ],
   },
 ];

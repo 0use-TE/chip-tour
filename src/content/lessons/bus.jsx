@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { C, Fig, Seg, Toggle, Range, Mark, T, Flow } from '../../lessons/kit.jsx';
+import { C, Fig, Seg, Toggle, Range, Mark, T, Flow, Box, Gnd } from '../../lessons/kit.jsx';
 
 const hex = (v, n = 2) => v.toString(16).toUpperCase().padStart(n, '0');
 
@@ -421,6 +421,97 @@ function CanFig() {
   );
 }
 
+/* =========================================================
+ * 无线：怎么选
+ * ========================================================= */
+const WL = [
+  { n: 'Wi-Fi', dist: ['room'], pw: ['plug'], data: ['small', 'big'], range: '室内几十米', power: '高（发射时一两百 mA）', need: '路由器', mod: 'ESP32、ESP8266 系列', use: '接家里网络、上云、网页控制' },
+  { n: '蓝牙 BLE', dist: ['room'], pw: ['plug', 'batt'], data: ['small'], range: '十米左右', power: '很低', need: '手机或蓝牙网关', mod: 'ESP32-C3/S3、nRF52 系列', use: '手机 App 控制、穿戴设备' },
+  { n: 'LoRa', dist: ['room', 'km'], pw: ['plug', 'batt'], data: ['small'], range: '空旷处几公里', power: '低', need: '点对点，或 LoRa 网关', mod: 'SX1278 / SX1262 模块', use: '农田、楼宇、远距离抄表' },
+  { n: '4G Cat.1', dist: ['room', 'km', 'country'], pw: ['plug'], data: ['small', 'big'], range: '有手机信号就行', power: '高', need: '物联网 SIM 卡', mod: '各家 Cat.1 模组', use: '户外设备、车载、远程监控' },
+  { n: 'NB-IoT', dist: ['room', 'km', 'country'], pw: ['batt', 'plug'], data: ['small'], range: '有运营商覆盖就行', power: '很低', need: 'SIM 卡和云平台', mod: '各家 NB-IoT 模组', use: '水表气表、一天报几次的电池设备' },
+];
+function WirelessFig() {
+  const [dist, setDist] = useState('room');
+  const [pw, setPw] = useState('plug');
+  const [data, setData] = useState('small');
+  const fit = (w) => w.dist.includes(dist) && w.pw.includes(pw) && w.data.includes(data);
+  const hits = WL.filter(fit).map((w) => w.n);
+  return (
+    <Fig
+      controls={<>
+        <Seg label="距离" value={dist} onChange={setDist} options={[['room', '一个房间 / 一栋楼'], ['km', '几公里'], ['country', '哪里都要能连']]} />
+        <Seg label="供电" value={pw} onChange={setPw} options={[['plug', '插电'], ['batt', '电池，要用很久']]} />
+        <Seg label="传什么" value={data} onChange={setData} options={[['small', '数值、开关'], ['big', '图片、音频']]} />
+      </>}
+      caption={hits.length
+        ? <>符合条件的：<b>{hits.join('、')}</b>。入门最省事的是直接用带 Wi-Fi / 蓝牙的 ESP32；其他几种一般用现成模组，通过串口发 AT 指令控制。</>
+        : <span className="bad">没有完全合适的：传大数据又要电池用很久，基本做不到，要么换成插电，要么只传处理后的结果。</span>}
+    >
+      <div className="bk-wrap">
+        <table className="bk-table">
+          <thead><tr><th>方式</th><th>距离</th><th>功耗</th><th>还需要</th><th>常见模块</th><th>适合</th></tr></thead>
+          <tbody>
+            {WL.map((w) => (
+              <tr key={w.n} className={fit(w) ? 'ok' : 'dim'}>
+                <td><b>{w.n}</b></td><td>{w.range}</td><td>{w.power}</td><td>{w.need}</td><td>{w.mod}</td><td>{fit(w) && <i />}{w.use}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fig>
+  );
+}
+
+/* =========================================================
+ * USB：Type-C 的 CC 电阻
+ * ========================================================= */
+function UsbFig() {
+  const [cc, setCc] = useState(false);
+  const [src, setSrc] = useState('c2c');
+  const [data, setData] = useState('bridge');
+  const vbus = src === 'a2c' || cc;
+  return (
+    <Fig
+      controls={<>
+        <Seg label="插的是" value={src} onChange={setSrc} options={[['c2c', 'C 对 C（手机充电器、电脑 C 口）'], ['a2c', 'A 转 C 线（老充电器）']]} />
+        <Toggle on={cc} onChange={setCc}>CC1、CC2 各接 5.1kΩ 到地</Toggle>
+        <Seg label="数据接到" value={data} onChange={setData} options={[['bridge', 'USB 转串口芯片'], ['native', '芯片自带 USB']]} />
+      </>}
+      caption={vbus
+        ? <>{src === 'a2c' && !cc ? <>A 转 C 线里自带一个电阻，所以<b>老充电器能供电</b>；但换成 C 对 C 的充电器就不行了，打开上面的选项看看。</> : <>CC 脚上的 5.1kΩ 告诉充电器"我是要用电的设备"，充电器才会给 <b>VBUS 送 5V</b>。</>}{' '}{data === 'bridge' ? 'D+、D− 接到 CH340、CP2102 这类芯片，电脑上就多出一个串口。' : 'D+、D− 直接接芯片自带的 USB（如 ESP32-S3、STM32），可以做虚拟串口、U 盘、键盘。STM32F103 这类需要 D+ 接 1.5kΩ 上拉到 3.3V。'}</>
+        : <><span className="bad">C 对 C 充电器不给电</span>：Type-C 充电器默认不输出，要看到设备端 CC 脚上的 5.1kΩ 下拉才送电。<b>自己画 Type-C 口一定要接两个 5.1kΩ</b>（CC1、CC2 各一个，不能共用一个）。</>}
+    >
+      <svg viewBox="0 0 1000 280">
+        <rect x="40" y="60" width="150" height="160" rx="18" fill={C.dark} />
+        <T x={115} y={92} c="#fff" w={700} fs={14}>{src === 'a2c' ? 'A 转 C 线' : 'C 口充电器'}</T>
+        {[['VBUS', 120], ['CC1', 160], ['CC2', 190], ['D+ / D−', 230]].map(([n, y]) => (
+          <g key={n}>
+            <T x={180} y={y + 4} a="end" c="#d9cfbb" fs={11.5} mono>{n}</T>
+            <path d={`M190 ${y} H${n.startsWith('CC') ? 420 : 640}`} stroke={n === 'VBUS' ? (vbus ? C.bad : C.rule) : n.startsWith('D') ? C.acc : C.ink} strokeWidth={n === 'VBUS' ? 3 : 1.8} strokeDasharray={n === 'VBUS' && !vbus ? '6 4' : undefined} />
+          </g>
+        ))}
+        <T x={300} y={112} c={vbus ? C.bad : C.mute} w={700} fs={13}>{vbus ? '5V 有电' : '0V（没给电）'}</T>
+        {vbus && <Flow d="M190 120 H640" color={C.bad} n={4} dur={1.4} />}
+        {['CC1', 'CC2'].map((n, i) => {
+          const y = 160 + i * 30;
+          const x = 360 + i * 50;
+          return cc ? (
+            <g key={n}>
+              <path d={`M${x} ${y} V${y + 4}`} stroke={C.ink} strokeWidth="1.6" />
+              <rect x={x - 6} y={y + 4} width="12" height="30" rx="2" fill={C.paper} stroke={C.acc} strokeWidth="1.8" />
+              <T x={x + 10} y={y + 24} a="start" fs={10.5} mono c={C.acc}>5.1k</T>
+              <path d={`M${x} ${y + 34} V${250 - i * 0}`} stroke={C.ink} strokeWidth="1.6" /><Gnd x={x} y={250} />
+            </g>
+          ) : <T key={n} x={x + 10} y={y - 6} a="start" fs={10.5} c={C.bad}>悬空</T>;
+        })}
+        <Box x={640} y={90} w={300} h={160} label={data === 'bridge' ? 'CH340 / CP2102 → 单片机串口' : '单片机自带 USB'} sub={vbus ? '工作中' : '没电'} />
+      </svg>
+    </Fig>
+  );
+}
+
 /* ========================================================= */
 export default {
   '/bus/overview': {
@@ -560,6 +651,46 @@ export default {
     quiz: [
       { q: 'ID 为 0x100 和 0x200 的两帧同时发，谁先发出去？', a: ['0x100', '0x200', '都失败', '随机'], ok: 0, why: 'ID 越小，越早出现显性位 0，仲裁获胜。' },
       { q: '断电后量 CANH 和 CANL 之间的电阻，正常应该约？', a: ['0Ω', '60Ω', '120Ω', '无穷大'], ok: 1, why: '两端各 120Ω，并联后是 60Ω。' },
+    ],
+  },
+  '/bus/wireless': {
+    no: '无线', kicker: '通信', title: '无线：Wi-Fi、蓝牙、LoRa、4G 怎么选', Fig: WirelessFig,
+    one: '不想拉线就用无线。选哪一种，主要看三件事：要传多远、用不用电池、传的数据大不大。',
+    points: [
+      { t: 'Wi-Fi', d: '速度快、能直接上网，但耗电大。插电的家用设备首选，ESP32 自带。' },
+      { t: '蓝牙 BLE', d: '功耗低，和手机连最方便。距离短，要上网得靠手机或网关转发。' },
+      { t: 'LoRa', d: '传得远、功耗低，但速度很慢，只适合传几个数值。可以点对点，不依赖运营商。' },
+      { t: '4G Cat.1 / NB-IoT', d: '有信号就能连，要插物联网卡、按流量付费。Cat.1 速度快、耗电大；NB-IoT 省电，适合一天报几次的设备。' },
+    ],
+    pits: [
+      { bad: '天线下面铺了铜，信号差得离谱', good: '模组天线部分伸出板边或下面净空，见 PCB 栏目的"天线净空"' },
+      { bad: '4G 模组一发射单片机就复位', good: '4G 发射瞬间电流可达 2A，电源要能扛住，旁边放大电容' },
+      { bad: '电池设备用 Wi-Fi 一直在线', good: '用深度睡眠 + 定时上报，或者换 BLE / LoRa / NB-IoT' },
+    ],
+    ai: '我要做[菜园土壤湿度监测]：[3 个传感器节点]，离家[约 300 米]，[电池供电，希望用半年]，\n数据要能在手机上看。请比较 Wi-Fi、BLE、LoRa、NB-IoT 几种方案的距离、功耗、成本和复杂度，\n推荐一种并给出系统框图（节点、网关、云端）。',
+    quiz: [
+      { q: '电池供电、几公里外、每小时传一个数值，最合适的是？', a: ['Wi-Fi', '蓝牙', 'LoRa', 'USB'], ok: 2, why: 'LoRa 距离远、功耗低，正适合小数据量。' },
+      { q: '用手机 App 直接控制身边的灯，最方便的是？', a: ['LoRa', '蓝牙 BLE', 'NB-IoT', 'RS485'], ok: 1, why: '手机都有蓝牙，不需要额外网关。' },
+    ],
+  },
+  '/bus/usb': {
+    no: 'USB', kicker: '通信', title: 'USB 和 Type-C：插上没反应怎么办', Fig: UsbFig,
+    one: 'USB 口既供电又传数据。自己画 Type-C 口最常见的坑是：用 C 对 C 的充电器插上去完全没电，原因是少了两个 5.1kΩ 电阻。',
+    points: [
+      { t: 'CC 电阻', d: '设备端 CC1、CC2 各接一个 5.1kΩ 到地，充电器看到它才输出 5V。两个脚要各接一个。' },
+      { t: 'USB 转串口', d: 'CH340、CP2102 把 USB 变成串口，用来下载程序和打印日志，最简单可靠。' },
+      { t: '芯片自带 USB', d: 'ESP32-S3、ESP32-C3、STM32 等自带 USB，可以省掉转换芯片，还能做 U 盘、键盘。' },
+      { t: 'D+ D− 是差分线', d: '两根线等长、并排走，中间别打太多过孔；口子附近加 ESD 保护。' },
+    ],
+    pits: [
+      { bad: 'CC1 和 CC2 共用一个 5.1kΩ', good: '每个 CC 脚各接一个，否则有的充电器不认' },
+      { bad: '只焊了 USB-C 的电源脚，用 C 对 C 线下载不了程序', good: '数据线也要接；正反插要把两组 D+ / D− 各自并在一起' },
+      { bad: 'STM32F103 插电脑识别不了', good: 'D+ 要 1.5kΩ 上拉到 3.3V，部分便宜开发板焊错了电阻值' },
+    ],
+    ai: '我在画一个[ESP32-S3]板子的 Type-C 接口，要求：[5V 供电 + 用原生 USB 下载和打印日志]。\n请列出 Type-C 每个引脚怎么接（VBUS、CC1、CC2、D+、D−、SBU、GND），需要哪些电阻、ESD 保护和保险丝，\n并检查我下面的原理图描述是否有问题：[贴上你的连接]。',
+    quiz: [
+      { q: '用 C 对 C 充电器给自制板供电，完全没电，最可能缺了？', a: ['电解电容', 'CC 脚的 5.1kΩ 下拉', 'LED', '晶振'], ok: 1, why: 'Type-C 充电器要检测到 CC 下拉才输出 5V。' },
+      { q: 'CH340 的作用是？', a: ['稳压', 'USB 转串口', '无线通信', '存储'], ok: 1, why: '它让电脑通过 USB 和单片机的串口通信。' },
     ],
   },
 };

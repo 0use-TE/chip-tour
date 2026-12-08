@@ -6,6 +6,7 @@ import Section from '../landing/Section.jsx';
 import Icon from '../landing/icons.jsx';
 import { scrollToSection } from '../App.jsx';
 import { TRACKS, PART_LINKS } from '../content/tracks.js';
+import { useProgress } from '../lib/progress.js';
 import '../landing/landing.css';
 
 const AI_DOES = ['写代码，解释每一行在干什么', '看报错和日志，告诉你哪里错了', '读几百页的数据手册，挑出你要的那几段', '帮你检查原理图里明显的错误'];
@@ -44,6 +45,7 @@ export default function HomeHub() {
   const nav = useNavigate();
   const sceneRef = useRef(null);
   const [selected, setSelected] = useState(null);
+  const prog = useProgress();
   useEffect(() => { document.title = 'chip-tour · AI 时代的嵌入式入门'; }, []);
 
   const partExtra = (id) => {
@@ -66,6 +68,7 @@ export default function HomeHub() {
             <div className="hero-actions">
               <button type="button" className="pill dark" onClick={() => nav('/chip/esp32')}><PlayCircleFilled /> 从 ESP32 开始</button>
               <button type="button" className="pill" onClick={() => scrollToSection('route')}>学习路线</button>
+              <button type="button" className="pill" onClick={() => nav('/project')}>看完整项目</button>
             </div>
           </>
         )}
@@ -99,7 +102,7 @@ export default function HomeHub() {
               <b>{t.label}</b>
               <span className="tc-t">{t.title}</span>
               <span className="tc-d">{t.lede}</span>
-              <span className="tc-n">{t.items.filter((x) => !x.soon).length} 篇可看 · {t.items.filter((x) => x.soon).length} 篇筹备中</span>
+              <span className="tc-n">{(() => { const its = t.items.filter((x) => !x.anchor); const n = its.filter((x) => prog.seen[x.to]).length; return n ? <><i className="tc-bar"><i style={{ width: `${(n / its.length) * 100}%` }} /></i>已看 {n} / {its.length}</> : `${its.length} 篇`; })()}</span>
               <ArrowRightOutlined className="go" />
             </button>
           ))}

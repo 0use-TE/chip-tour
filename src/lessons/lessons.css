@@ -116,3 +116,21 @@
 .mb-f.c .mb-bytes span { background: var(--dark, #2b2823); color: #f6f1e6; }
 .mb-f.x .mb-bytes span { background: #f8d6cc; color: var(--bad); }
 .mb-arrow { text-align: center; font-size: 13px; color: var(--ink-3); }
+
+/* 项目案例 */
+.pj-panel { margin-top: 10px; display: grid; gap: 12px; }
+.pj-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.pj-row { background: var(--paper-hi); border: 1px solid var(--rule-soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.pj-row b { font-size: 13.5px; color: var(--accent); }
+.pj-row span { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.pj-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pj-links > span { font-size: 12.5px; color: var(--ink-3); margin-right: 4px; }
+
+/* 手机上插图太小：保持最小宽度，左右滑动查看 */
+@media (max-width: 700px) {
+  .lfig { padding: 12px 10px; }
+  .lfig-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .lfig-body > svg { min-width: 660px; }
+  .lfig-body::after { content: '← 左右滑动查看完整图 →'; display: block; text-align: center; font-size: 11.5px; color: var(--ink-3); padding-top: 4px; position: sticky; left: 0; }
+  .pj-rows { grid-template-columns: 1fr; }
+}

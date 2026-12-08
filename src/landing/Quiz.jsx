@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckOutlined, CloseOutlined, ReloadOutlined, ArrowRightOutlined } from '@ant-design/icons';
 
-export default function Quiz({ items: QUIZ }) {
+export default function Quiz({ items: QUIZ, onDone }) {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState(null);
   const [score, setScore] = useState(0);
@@ -22,7 +22,7 @@ export default function Quiz({ items: QUIZ }) {
   const q = QUIZ[i];
   const answered = pick !== null;
   const choose = (k) => { if (answered) return; setPick(k); if (k === q.ok) setScore((s) => s + 1); };
-  const next = () => { setI(i + 1); setPick(null); };
+  const next = () => { if (i + 1 === QUIZ.length && onDone) onDone(score); setI(i + 1); setPick(null); };
 
   return (
     <div className="quiz frost">

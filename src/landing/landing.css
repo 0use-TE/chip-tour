@@ -469,3 +469,16 @@
 .text-link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: inherit; }
 .text-link:hover { text-decoration: underline; }
 .sec h2 + .topic-grid, .sec h2 + .track-grid { margin-top: 26px; }
+
+/* 术语表页 */
+.gl-search { max-width: 520px; margin-bottom: 22px; }
+.gl-group h3 { font: 500 22px var(--serif); margin: 26px 0 12px; }
+.gl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.gl-item { border-radius: 14px; padding: 14px 16px; }
+.gl-item b { font-size: 15.5px; }
+.gl-item p { margin: 6px 0 8px; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+
+/* 进度 */
+.seen-tag { font-style: normal; font-size: 12px; color: var(--ok); display: inline-flex; gap: 4px; align-items: center; margin-top: 4px; }
+.tc-bar { display: inline-block; width: 60px; height: 6px; border-radius: 3px; background: var(--rule-soft); margin-right: 8px; vertical-align: middle; overflow: hidden; }
+.tc-bar i { display: block; height: 100%; background: var(--ok); }

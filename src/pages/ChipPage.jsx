@@ -9,6 +9,7 @@ import UploadFlow from '../landing/UploadFlow.jsx';
 import BootFlow from '../landing/BootFlow.jsx';
 import ButtonsLab from '../landing/ButtonsLab.jsx';
 import Quiz from '../landing/Quiz.jsx';
+import { markSeen, saveQuiz } from '../lib/progress.js';
 import Analogy from '../landing/Analogy.jsx';
 import Peripherals from '../landing/Peripherals.jsx';
 import PinMap from '../landing/PinMap.jsx';
@@ -54,7 +55,7 @@ export default function ChipPage() {
   const [selected, setSelected] = useState(null);
   const act = useActive();
 
-  useEffect(() => { if (chip) document.title = `${chip.name} · chip-tour`; setSelected(null); }, [chip]);
+  useEffect(() => { if (chip) { document.title = `${chip.name} · chip-tour`; markSeen(`/chip/${chip.id}`); } setSelected(null); }, [chip]);
   if (!chip) return <Navigate to="/chip/esp32" replace />;
 
   const showPart = (pid) => {
@@ -186,7 +187,7 @@ export default function ChipPage() {
         </Section>
 
         <Section id="quiz" no="09" kicker="小测验" title={`${chip.quiz.length} 道题，看看心里有没有数`}>
-          <Quiz items={chip.quiz} />
+          <Quiz key={chip.id} items={chip.quiz} onDone={(sc) => saveQuiz(`/chip/${chip.id}`, sc, chip.quiz.length)} />
         </Section>
 
         <Section id="more" no="10" kicker="接下来" tone="alt" title="想刨根问底？"

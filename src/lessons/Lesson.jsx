@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
 import { ArrowLeftOutlined, ArrowRightOutlined, CopyOutlined, CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons';
 import Quiz from '../landing/Quiz.jsx';
+import { annotate } from './Term.jsx';
+import { markSeen, saveQuiz } from '../lib/progress.js';
 import { LESSONS } from '../content/lessons/index.js';
 import '../landing/landing.css';
 import './lessons.css';
@@ -14,7 +16,8 @@ import './lessons.css';
 export default function Lesson({ path, data, vsName }) {
   const L = data || LESSONS[path];
   const nav = useNavigate();
-  useEffect(() => { document.title = `${L.title} · chip-tour`; }, [L.title]);
+  useEffect(() => { document.title = `${L.title} · chip-tour`; markSeen(path); }, [L.title, path]);
+  const used = new Set();
   const Fig = L.Fig;
   const copy = async () => {
     try { await navigator.clipboard.writeText(L.ai); message.success('已复制'); } catch { message.info('请手动选中复制'); }
@@ -28,7 +31,7 @@ export default function Lesson({ path, data, vsName }) {
       <header className="ls-head">
         <div className="sec-kicker"><b>{L.no}</b>{L.kicker}</div>
         <h1>{L.title}</h1>
-        <p className="ls-one">{L.one}</p>
+        <p className="ls-one">{annotate(L.one, used, path)}</p>
       </header>
 
       <section className="ls-fig"><Fig key={path} /></section>
@@ -50,7 +53,7 @@ export default function Lesson({ path, data, vsName }) {
           <h2>要点</h2>
           <div className="ls-points">
             {L.points.map((p, k) => (
-              <div key={p.t} className="ls-point"><span>{k + 1}</span><b>{p.t}</b><p>{p.d}</p></div>
+              <div key={p.t} className="ls-point"><span>{k + 1}</span><b>{p.t}</b><p>{annotate(p.d, used, path)}</p></div>
             ))}
           </div>
         </section>
@@ -83,7 +86,7 @@ export default function Lesson({ path, data, vsName }) {
       {L.quiz && (
         <section className="ls-sec">
           <h2>小测验</h2>
-          <Quiz key={path} items={L.quiz} />
+          <Quiz key={path} items={L.quiz} onDone={(sc) => saveQuiz(path, sc, L.quiz.length)} />
         </section>
       )}
 

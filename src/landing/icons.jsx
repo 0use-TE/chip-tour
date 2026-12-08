@@ -62,6 +62,12 @@ const PATHS = {
       <path d="M23 9v14M27 9v14M19 16h4M27 16h4" {...P} />
     </>
   ),
+  flag: (
+    <>
+      <path d="M7 28V4" {...P} />
+      <path d="M7 5h16l-4 5 4 5H7" {...P} />
+    </>
+  ),
   io: (
     <>
       <rect x="5" y="12" width="22" height="8" rx="1.5" {...P} />
