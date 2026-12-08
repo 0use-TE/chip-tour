@@ -1,15 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { message } from 'antd';
-import { ArrowRightOutlined, CopyOutlined, UserOutlined, RobotOutlined, ToolOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, CopyOutlined } from '@ant-design/icons';
 import Hero from '../landing/Hero.jsx';
 import UploadFlow from '../landing/UploadFlow.jsx';
 import BootFlow from '../landing/BootFlow.jsx';
 import ButtonsLab from '../landing/ButtonsLab.jsx';
 import Quiz from '../landing/Quiz.jsx';
+import Analogy from '../landing/Analogy.jsx';
+import Peripherals from '../landing/Peripherals.jsx';
+import PinMap from '../landing/PinMap.jsx';
+import Cautions from '../landing/Cautions.jsx';
+import TroubleTree from '../landing/TroubleTree.jsx';
+import AiLoop from '../landing/AiLoop.jsx';
 import { scrollToSection } from '../App.jsx';
 import {
-  SPECS, PARTS, STRENGTHS, WATCH_OUT, TROUBLES, AI_TELL, AI_PASTE, YOU_CHECK, SAMPLE_PROMPT, DEEP,
+  PARTS, AI_TELL, AI_PASTE, YOU_CHECK, SAMPLE_PROMPT, DEEP, QUIZ,
 } from '../data/simple.js';
 import '../landing/landing.css';
 
@@ -57,13 +63,9 @@ export default function Landing() {
 
       <Section
         id="parts" no="01" kicker="认识板子" title="这块板子上都有什么"
-        lede="ESP32 是一颗自带 Wi-Fi 和蓝牙的单片机。开发板就是把它和 USB、按键、稳压这些配套零件焊在一起，插上电脑就能用。"
+        lede="ESP32 是一颗自带 Wi-Fi 和蓝牙的单片机。你可以把它想成一台缩小了很多倍的电脑：有“大脑”、有“硬盘”、有“网卡”，只是没有屏幕和键盘，靠引脚和外面的世界打交道。"
       >
-        <div className="spec-grid">
-          {SPECS.map(([k, v, s]) => (
-            <div key={k} className="spec"><div className="k">{k}</div><div className="v">{v}</div><div className="s">{s}</div></div>
-          ))}
-        </div>
+        <Analogy onPart={showPart} onLink={scrollToSection} />
         <h3 className="sub-h">{PARTS.length} 个零件 · 点一个，3D 模型会转过去给你看</h3>
         <div className="parts-grid">
           {PARTS.map((p, i) => (
@@ -79,65 +81,54 @@ export default function Landing() {
       </Section>
 
       <Section
-        id="upload" no="02" kicker="上传" tone="alt" title={'点下"上传"之后发生了什么'}
+        id="periph" no="02" kicker="能接什么" tone="alt" title="它能接什么，怎么“说话”"
+        lede="灯、按钮、屏幕、传感器……接法其实就那几种。知道是哪一种，跟 AI 说的时候就能说得清清楚楚。"
+      >
+        <Peripherals />
+      </Section>
+
+      <Section
+        id="pins" no="03" kicker="引脚" title="引脚地图：哪些能用，哪些别碰"
+        lede="板子两边一共 38 个引脚，并不是每个都能随便接。把鼠标移到引脚上看看，绿色的放心用。"
+      >
+        <PinMap />
+      </Section>
+
+      <Section
+        id="upload" no="04" kicker="上传" tone="alt" title={'点下"上传"之后发生了什么'}
         lede="你只按了一个按钮，背后其实走了四步。了解这四步，上传失败时就知道卡在了哪里。"
       >
         <UploadFlow />
       </Section>
 
       <Section
-        id="boot" no="03" kicker="启动" title="插上电之后，芯片在干什么"
+        id="boot" no="05" kicker="启动" title="插上电之后，芯片在干什么"
         lede="像接力赛一样跑三棒，最后一棒才轮到你的程序。整个过程不到半秒。"
       >
         <BootFlow />
       </Section>
 
       <Section
-        id="buttons" no="04" kicker="按键" tone="alt" title="EN 和 BOOT：两个按键自己试试"
+        id="buttons" no="06" kicker="按键" tone="alt" title="EN 和 BOOT：两个按键自己试试"
         lede="板子上这两个小按键，决定了芯片是运行你的程序，还是等着你上传新程序。"
       >
         <ButtonsLab />
       </Section>
 
       <Section
-        id="pitfalls" no="05" kicker="踩坑" title="AI 看不见的那些事"
+        id="pitfalls" no="07" kicker="踩坑" title="AI 看不见的那些事"
         lede="代码 AI 能写，但线接没接对、电够不够、引脚选得对不对，它看不到。大部分问题都出在这里。"
       >
-        <div className="sw-grid">
-          <div className="sw ok">
-            <div className="eyebrow"><span>优点</span></div>
-            <ul>{STRENGTHS.map((t) => <li key={t}>{t}</li>)}</ul>
-          </div>
-          <div className="sw bad">
-            <div className="eyebrow"><span>小心</span></div>
-            <ul>{WATCH_OUT.map((t) => <li key={t}>{t}</li>)}</ul>
-          </div>
-        </div>
-        <h3 className="sub-h">遇到问题先查这里</h3>
-        <div className="trouble-grid">
-          {TROUBLES.map((t) => (
-            <div key={t.sym} className="trouble">
-              <div className="sym">{t.sym}</div>
-              <div className="why"><span>原因</span>{t.why}</div>
-              <div className="fix"><span>怎么办</span>{t.fix}</div>
-            </div>
-          ))}
-        </div>
+        <Cautions onPins={() => scrollToSection('pins')} />
+        <h3 className="sub-h">出问题了？跟着流程图走</h3>
+        <TroubleTree />
       </Section>
 
       <Section
-        id="ai" no="06" kicker="和 AI 协作" tone="alt" title="让 AI 写好嵌入式代码"
+        id="ai" no="08" kicker="和 AI 协作" tone="alt" title="让 AI 写好嵌入式代码"
         lede="AI 写的代码好不好，很大程度上取决于你告诉它多少信息。"
       >
-        <div className="relay">
-          <div className="r-node"><UserOutlined /><b>你</b><span>想法 · 接线 · 检查</span></div>
-          <ArrowRightOutlined className="r-arrow" />
-          <div className="r-node acc"><RobotOutlined /><b>AI</b><span>写代码 · 查错误</span></div>
-          <ArrowRightOutlined className="r-arrow" />
-          <div className="r-node"><ToolOutlined /><b>工具</b><span>编译 · 上传</span></div>
-          <ArrowRightOutlined className="r-arrow" />
-          <div className="r-node dark"><ThunderboltOutlined /><b>板子</b><span>运行 · 打印日志</span></div>
-        </div>
+        <AiLoop />
         <div className="ai-grid">
           <div className="ai-col">
             <h3>开口先说清楚</h3>
@@ -158,12 +149,12 @@ export default function Landing() {
         </div>
       </Section>
 
-      <Section id="quiz" no="07" kicker="小测验" title="六道题，看看心里有没有数">
+      <Section id="quiz" no="09" kicker="小测验" title={`${QUIZ.length} 道题，看看心里有没有数`}>
         <Quiz />
       </Section>
 
       <Section
-        id="deep" no="08" kicker="深入" tone="alt" title="想刨根问底？"
+        id="deep" no="10" kicker="深入" tone="alt" title="想刨根问底？"
         lede="下面是更专业的内容：电路、协议、时序。不看完全不影响你用 ESP32，好奇的时候再来。"
       >
         <div className="deep-grid">

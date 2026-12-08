@@ -1,13 +1,6 @@
 // 首页用的"大白话"内容。专业细节放在"深入"页面里。
 
-export const SPECS = [
-  ['主频', '240 MHz', '双核'],
-  ['程序空间', '4 MB', 'Flash'],
-  ['内存', '520 KB', 'RAM'],
-  ['无线', 'Wi-Fi + 蓝牙', '2.4 GHz'],
-  ['引脚电压', '3.3 V', '不是 5V'],
-  ['价格', '≈ ¥20', '开发板'],
-];
+
 
 // 板子上的零件，编号和 3D 模型上点击一致。id 对应 boardScene 里的可点击物体。
 export const PARTS = [
@@ -85,28 +78,10 @@ export function buttonsResult(bootHeld) {
     : { mode: 'run', title: '运行你的程序', text: '复位时 BOOT 没按 → 从 Flash 启动，执行你上次上传的程序。', log: 'Hello from ESP32!' };
 }
 
-export const STRENGTHS = [
-  '自带 Wi-Fi 和蓝牙，做联网小项目不用再加模块',
-  '便宜，二十来块一块，烧坏了也不心疼',
-  '性能够用：双核 240MHz，比经典 Arduino Uno 快得多',
-  'Arduino 和 ESP-IDF 都支持，网上例子非常多，AI 也很熟悉',
-];
-export const WATCH_OUT = [
-  '引脚是 3.3V 的，5V 的模块要加电平转换，不然可能烧引脚',
-  '电机、舵机别从板子取电，单独供电，并且和板子"共地"（GND 接在一起）',
-  'GPIO 6~11 接着 Flash，用了就死机；GPIO 34~39 只能做输入',
-  'GPIO 0、2、12、15 会影响启动，接外设前先想一想',
-  '只支持 2.4GHz Wi-Fi，连不上 5GHz',
-];
 
-// 症状 → 原因 → 怎么办
-export const TROUBLES = [
-  { sym: '上传卡在 Connecting......', why: '芯片没进入下载模式', fix: '按住 BOOT 键，等出现 Writing 再松开；换一根能传数据的线；装 CH340 / CP2102 驱动。' },
-  { sym: '串口监视器全是乱码', why: '两边速度（波特率）对不上', fix: '把串口监视器的波特率改成和代码里 Serial.begin(115200) 一样。刚上电时几行乱码是正常的。' },
-  { sym: '板子不停重启', why: '供电不够，或程序崩溃', fix: '看串口日志：有 Brownout 就是电压不够，给电机单独供电；有 Guru Meditation 就是程序崩了，把日志贴给 AI。' },
-  { sym: '上传成功，但程序没反应', why: '启动引脚被外设拉住了', fix: '检查 GPIO 12 有没有接上拉，GPIO 0 / 2 有没有被外设拉低。先拔掉外设再试。' },
-  { sym: '开了 Wi-Fi 后 analogRead 读不出来', why: 'ADC2 和 Wi-Fi 冲突', fix: '模拟信号改接 GPIO 32~39（这几个属于 ADC1）。' },
-];
+
+
+
 
 // 和 AI 协作
 export const AI_TELL = [
@@ -158,6 +133,11 @@ export const QUIZ = [
     q: '想接一个按钮，下面哪个引脚最稳妥？',
     a: ['GPIO 12', 'GPIO 6', 'GPIO 23', 'GPIO 0'], ok: 2,
     why: '12 和 0 会影响启动，6 接着 Flash。23 是普通引脚，随便用。',
+  },
+  {
+    q: 'OLED 屏和温湿度传感器都用 I2C，一共最少要几根信号线？',
+    a: ['2 根', '4 根', '6 根', '每个设备 2 根'], ok: 0,
+    why: 'I2C 只有 SDA 和 SCL 两根线，多个设备挂在同一对线上，靠"门牌号"（地址）区分。',
   },
   {
     q: '接上舵机后板子不停重启，串口里出现 "Brownout"，最可能是？',

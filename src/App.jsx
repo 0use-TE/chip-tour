@@ -18,12 +18,14 @@ const DEEP_EL = { '/arch': <Home />, '/boot': <Boot />, '/autoreset': <AutoReset
 
 export const SECTIONS = [
   ['top', '开发板'],
+  ['periph', '接什么'],
+  ['pins', '引脚'],
   ['upload', '上传'],
   ['boot', '启动'],
   ['buttons', '按键'],
   ['pitfalls', '踩坑'],
-  ['ai', '和 AI 协作'],
-  ['quiz', '小测验'],
+  ['ai', 'AI 协作'],
+  ['quiz', '测验'],
   ['deep', '深入'],
 ];
 
