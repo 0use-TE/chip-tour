@@ -3,7 +3,7 @@
 用 3D 和动画图解 ESP32：板子上有什么、点下"上传"之后发生了什么、上电后芯片在干什么。
 给用 AI 写嵌入式代码的你。
 
-在线访问：https://0use-te.github.io/chip-tour/
+在线访问：https://0use.net/chip-tour/
 
 ## 内容
 
