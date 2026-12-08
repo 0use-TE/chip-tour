@@ -179,7 +179,7 @@ export default function App() {
           <Route path="/chip/compare" element={<ChipCompare />} />
           <Route path="/chip/:chip" element={<ChipPage />} />
           {ALL_DEEP.map(({ to }) => <Route key={to} path={to} element={<DeepLayout path={to} />} />)}
-          {['circuit', 'pcb', 'debug', 'ai'].map((id) => <Route key={id} path={`/${id}`} element={<TrackPage id={id} />} />)}
+          {TRACKS.filter((t) => t.id !== 'chip').map(({ id }) => id).map((id) => <Route key={id} path={`/${id}`} element={<TrackPage id={id} />} />)}
           {Object.entries(REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

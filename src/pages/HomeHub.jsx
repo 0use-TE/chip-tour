@@ -71,8 +71,8 @@ export default function HomeHub() {
         )}
       />
 
-      <Section id="route" no="01" kicker="学习路线" title="五站，从芯片走到自己画板子"
-        lede="按顺序看最顺，也可以直接跳到你关心的那一站。灰色的还在准备。">
+      <Section id="route" no="01" kicker="学习路线" title={`${'一二三四五六七八九十'[TRACKS.length - 1]}站，从芯片走到自己画板子`}
+        lede="按顺序看最顺，也可以直接跳到你关心的那一站。">
         <RouteMap nav={nav} />
       </Section>
 

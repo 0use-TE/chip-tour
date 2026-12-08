@@ -84,3 +84,35 @@
 .chk li i { flex: none; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--ink-3); position: relative; top: 3px; }
 .chk li.done i { background: var(--ok); border-color: var(--ok); }
 .chk li.done i::after { content: '✓'; position: absolute; inset: 0; color: #fff; font-size: 12px; text-align: center; line-height: 16px; }
+
+/* 选型表（供电 / 通信总览） */
+.bk-wrap { overflow-x: auto; }
+.bk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 760px; }
+.bk-table th { text-align: left; font-weight: 600; color: var(--ink-3); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+.bk-table td { padding: 9px 10px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; color: var(--ink-2); }
+.bk-table td b { color: var(--ink); }
+.bk-table td.mono { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+.bk-table td i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--ok); }
+.bk-table tr.ok { background: rgba(46,139,87,.07); }
+.bk-table tr.warn td i { background: var(--k-ctl); }
+.bk-table tr.no, .bk-table tr.dim { opacity: .45; }
+.bk-table tr.no td i { background: var(--bad); }
+
+/* Modbus 帧 */
+.mb-wrap { display: flex; flex-direction: column; gap: 10px; padding: 6px 0; }
+.mb-frame { border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; background: var(--paper-hi); }
+.mb-frame.bad { border-color: var(--bad); }
+.mb-frame.ghost { color: var(--ink-3); text-align: center; border-style: dashed; }
+.mb-title { font-size: 13px; color: var(--ink-3); margin-bottom: 8px; }
+.mb-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.mb-f { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mb-bytes { display: flex; gap: 3px; }
+.mb-bytes span { font: 600 16px var(--mono); padding: 6px 8px; border-radius: 7px; background: var(--paper-lo); color: var(--ink); }
+.mb-lbl { font-size: 11.5px; color: var(--ink-3); }
+.mb-f.a .mb-bytes span { background: #e3eef7; }
+.mb-f.f .mb-bytes span { background: #efe6f7; }
+.mb-f.r .mb-bytes span { background: #e6f3ea; }
+.mb-f.v .mb-bytes span { background: #f7efdf; }
+.mb-f.c .mb-bytes span { background: var(--dark, #2b2823); color: #f6f1e6; }
+.mb-f.x .mb-bytes span { background: #f8d6cc; color: var(--bad); }
+.mb-arrow { text-align: center; font-size: 13px; color: var(--ink-3); }

@@ -20,18 +20,58 @@ export const TRACKS = [
   },
   {
     id: 'circuit', label: '外围电路', path: '/circuit', prefix: '/circuit',
-    title: '常用外围电路', icon: 'power',
+    title: '常用外围电路', icon: 'circuit',
     lede: '芯片自己什么都干不了，要靠周围一圈小电路：供电、复位、时钟、下载、驱动……这些 AI 看不见，得你自己懂。',
     items: [
       { to: '/circuit/autoreset', t: '自动下载电路', d: '两个三极管怎么"按键"，带波形仿真' },
       { to: '/circuit/chain', t: 'DTR 信号链', d: '一行代码怎么变成引脚上的电平' },
-      { to: '/circuit/power', t: '电源电路', d: 'LDO 和 DC-DC，电从哪来、够不够用' },
       { to: '/circuit/reset-xtal', t: '复位和晶振', d: '芯片的"开关"和"节拍器"' },
       { to: '/circuit/led-button', t: 'LED 和按键', d: '限流电阻、上拉下拉、消抖' },
       { to: '/circuit/level-shift', t: '电平转换', d: '3.3V 和 5V 怎么安全地连在一起' },
       { to: '/circuit/mos-driver', t: '驱动大电流', d: '用 MOS 管控制电机、继电器、灯带' },
       { to: '/circuit/i2c-pullup', t: 'I2C 上拉', d: '为什么两根线要各接一个电阻' },
       { to: '/circuit/protection', t: '保护电路', d: 'TVS、保险丝、防反接' },
+    ],
+  },
+  {
+    id: 'power', label: '供电', path: '/power', prefix: '/power',
+    title: '供电：板子的一半', icon: 'power',
+    lede: '画板子主要就两件事：供电和信号。这一栏讲电：24V、12V 怎么一步步降到 5V、3.3V，降压芯片怎么选、外围怎么配、板子怎么画。',
+    items: [
+      { to: '/power/tree', t: '供电树', d: '24V → 12V → 5V → 3.3V，先画清楚' },
+      { to: '/power/ldo-dcdc', t: 'LDO 还是 DC-DC', d: '压差、电流和发热' },
+      { to: '/power/buck', t: '降压原理', d: '开关 + 电感，占空比和纹波' },
+      { to: '/power/buck-ic', t: '降压芯片怎么选', d: '24V、12V、5V 输入常用型号' },
+      { to: '/power/buck-parts', t: '外围元件', d: '反馈电阻、电感、电容怎么定' },
+      { to: '/power/buck-layout', t: '电源布局', d: '大电流环越小越好' },
+      { to: '/power/battery', t: '锂电池供电', d: '低压差、升压和充电' },
+    ],
+  },
+  {
+    id: 'bus', label: '通信', path: '/bus', prefix: '/bus',
+    title: '通信：芯片之间怎么说话', icon: 'bus',
+    lede: '画板子的另一半是信号，说到底就是各种通信协议。从板内的串口、I2C、SPI，到拉长线的 RS485、Modbus、CAN，每一种都能看到线上真实的波形和数据。',
+    items: [
+      { to: '/bus/overview', t: '该用哪种', d: '按距离、设备数量和速度来选' },
+      { to: '/bus/uart', t: 'UART 串口', d: '起始位、波特率和乱码' },
+      { to: '/bus/i2c', t: 'I2C', d: '地址、ACK 和上拉' },
+      { to: '/bus/spi', t: 'SPI', d: '四根线和四种模式' },
+      { to: '/bus/rs485', t: 'RS485', d: '差分、终端电阻和方向切换' },
+      { to: '/bus/modbus', t: 'Modbus RTU', d: '一问一答，帧和 CRC' },
+      { to: '/bus/can', t: 'CAN', d: '多主机和 ID 仲裁' },
+    ],
+  },
+  {
+    id: 'parts', label: '器件', path: '/parts', prefix: '/parts',
+    title: '常用器件', icon: 'parts',
+    lede: '电阻电容、管子、传感器、电机、屏幕、存储：每一种讲清楚怎么认、怎么选、怎么接。',
+    items: [
+      { to: '/parts/passive', t: '电阻电容', d: '看懂 103、104 和封装大小' },
+      { to: '/parts/semis', t: '二极管和管子', d: '1N4148、SS34、AO3400 们' },
+      { to: '/parts/sensors', t: '传感器', d: '温湿度、姿态、测距怎么接' },
+      { to: '/parts/motors', t: '电机', d: '直流、舵机、步进怎么驱动' },
+      { to: '/parts/display', t: '屏幕', d: 'OLED、彩屏、数码管和内存' },
+      { to: '/parts/storage', t: '存储', d: 'EEPROM、Flash 和 SD 卡' },
     ],
   },
   {
@@ -88,6 +128,7 @@ export const REDIRECTS = {
   '/arch': '/chip/esp32/arch', '/boot': '/chip/esp32/boot', '/strapping': '/chip/esp32/strapping',
   '/autoreset': '/circuit/autoreset', '/chain': '/circuit/chain',
   '/protocol': '/debug/protocol', '/jtag': '/debug/jtag',
+  '/circuit/power': '/power/ldo-dcdc',
 };
 
 // 首页 3D 板子：点零件之后可以去哪一章
@@ -104,6 +145,6 @@ export const PART_LINKS = {
   cap_en: { to: '/circuit/autoreset', t: '自动下载电路' },
   btn_en: { to: '/chip/esp32', t: 'EN 和 BOOT 按键', sec: 'buttons' },
   btn_boot: { to: '/chip/esp32', t: 'EN 和 BOOT 按键', sec: 'buttons' },
-  ldo: { to: '/circuit/power', t: '电源电路' },
+  ldo: { to: '/power/ldo-dcdc', t: 'LDO 还是 DC-DC' },
   led: { to: '/circuit/led-button', t: 'LED 和按键' },
 };

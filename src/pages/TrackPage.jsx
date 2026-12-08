@@ -40,12 +40,27 @@ export default function TrackPage({ id }) {
         {id === 'pcb' && (
           <div className="pcb-flow frost">
             {PCB_FLOW.map((s, i) => <div key={s} className="pf-step"><span>{i + 1}</span>{s}</div>)}
-            <p className="muted">第一次画板子？先看 <button type="button" className="text-link" onClick={() => nav('/pcb/flow')}>从原理图到实物</button>，一张图走完全程。</p>
+            <p className="muted">一块板子说到底就两件事：<button type="button" className="text-link" onClick={() => nav('/power')}>供电</button>和<button type="button" className="text-link" onClick={() => nav('/bus')}>信号（通信）</button>，各有专门一栏。第一次画板子？先看 <button type="button" className="text-link" onClick={() => nav('/pcb/flow')}>从原理图到实物</button>，一张图走完全程。</p>
           </div>
         )}
         {id === 'circuit' && (
           <div className="placeholder-note frost">
-            芯片自己什么都干不了。<b>供电、复位、时钟、驱动、保护</b>这一圈小电路，决定了板子稳不稳。每一篇都有一张能拨、能点的电路图，建议从<button type="button" className="text-link" onClick={() => nav('/circuit/power')}>电源电路</button>开始。
+            芯片自己什么都干不了。<b>复位、时钟、下载、驱动、保护</b>这一圈小电路，决定了板子稳不稳。每一篇都有一张能拨、能点的电路图，建议从<button type="button" className="text-link" onClick={() => nav('/circuit/reset-xtal')}>复位和晶振</button>开始；供电单独成了一栏，见<button type="button" className="text-link" onClick={() => nav('/power')}>供电</button>。
+          </div>
+        )}
+        {id === 'power' && (
+          <div className="placeholder-note frost">
+            推荐顺序：先画<button type="button" className="text-link" onClick={() => nav('/power/tree')}>供电树</button>，弄清楚要几路电、各要多少电流；再看<button type="button" className="text-link" onClick={() => nav('/power/buck')}>降压原理</button>和<button type="button" className="text-link" onClick={() => nav('/power/buck-ic')}>芯片选型</button>；最后是外围元件和布局。高速、射频这类板子暂时不讲。
+          </div>
+        )}
+        {id === 'bus' && (
+          <div className="placeholder-note frost">
+            先看<button type="button" className="text-link" onClick={() => nav('/bus/overview')}>该用哪种</button>，再按需要挑着看。每一篇的图都是"真的"：串口的位、I2C 的地址、Modbus 的 CRC、CAN 的仲裁，都是按协议规则实时算出来的。
+          </div>
+        )}
+        {id === 'parts' && (
+          <div className="placeholder-note frost">
+            每一篇讲一类器件：怎么认、怎么选、怎么接，最后附一段可以直接发给 AI 的提问。具体型号的参数以数据手册为准。
           </div>
         )}
         {id === 'debug' && (

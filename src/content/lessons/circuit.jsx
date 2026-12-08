@@ -2,76 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { C, Fig, Seg, Toggle, Range, Box, Mark, T, Res, Gnd, Flow, Meter } from '../../lessons/kit.jsx';
 
 /* =========================================================
- * 1. 电源电路
- * ========================================================= */
-const LOADS = [
-  ['esp', 'ESP32 连 Wi-Fi', 250], ['oled', 'OLED 屏', 20], ['sensor', '温湿度传感器', 5],
-  ['sd', 'SD 卡写入', 100], ['relay', '3.3V 继电器模块', 80], ['leds', '10 颗 LED', 150],
-];
-function PowerFig() {
-  const [vin, setVin] = useState(5);
-  const [kind, setKind] = useState('ldo');
-  const [on, setOn] = useState({ esp: true, oled: true, sensor: true });
-  const I = LOADS.reduce((s, [k, , mA]) => s + (on[k] ? mA : 0), 0);
-  const ldo = kind === 'ldo';
-  const vout = ldo ? Math.min(3.3, vin - 1.1) : Math.min(3.3, vin - 0.2);
-  const low = vout < 3.2;
-  const heat = ldo ? (vin - vout) * I / 1000 : (3.3 * I / 1000) * (1 / 0.88 - 1);
-  const eff = ldo ? (vout / vin) * 100 : 88;
-  const hot = heat > 1;
-  const capOver = I > 800;
-  let cap;
-  if (low) cap = <span className="bad">输出只有 {vout.toFixed(1)}V，不够 3.3V！{ldo ? '这种常见稳压芯片（AMS1117）要求输入比输出高 1V 以上，锂电池直接接不行，要换"低压差"的型号。' : '降压芯片的输入也要比输出高一点。'}</span>;
-  else if (capOver) cap = <span className="bad">总电流 {I}mA，超过稳压芯片能给的 800mA，板子会重启。大电流的东西单独供电。</span>;
-  else if (hot) cap = <><span className="bad">稳压芯片要发热 {heat.toFixed(1)}W，烫手甚至过热保护。</span>压差越大、电流越大，LDO 越热：多出来的电压全变成了热。换成 DC-DC 试试。</>;
-  else cap = <>一切正常：输出 3.3V，总电流 <b>{I}mA</b>，稳压芯片发热 <b>{heat.toFixed(2)}W</b>，效率 <b>{eff.toFixed(0)}%</b>。{ldo ? '换成 12V 输入看看会怎样。' : 'DC-DC 不管输入多高都很省电，代价是贵一点、有一点电源噪声。'}</>;
-
-  return (
-    <Fig
-      controls={<>
-        <Seg label="输入" value={vin} onChange={setVin} options={[[3.7, '锂电池 3.7V'], [5, 'USB 5V'], [12, '适配器 12V']]} />
-        <Seg label="稳压" value={kind} onChange={setKind} options={[['ldo', 'LDO（线性）'], ['dcdc', 'DC-DC（开关）']]} />
-      </>}
-      caption={cap}
-    >
-      <svg viewBox="0 0 1000 400">
-        <Box x={30} y={120} w={130} h={70} label={`${vin}V`} sub="输入" />
-        <path d="M160 155 H260" stroke={C.ink} strokeWidth="2.4" />
-        <g>
-          <rect x="260" y="105" width="170" height="100" rx="12" fill={hot ? '#e0603a' : C.dark} style={{ transition: 'fill .3s' }} />
-          {hot && <rect x="260" y="105" width="170" height="100" rx="12" fill="#ffb347" opacity=".35" className="blink" />}
-          <T x={345} y={148} fs={16} w={700} c="#fff">{ldo ? 'LDO' : 'DC-DC'}</T>
-          <T x={345} y={170} fs={11.5} c="#e8dfcc">{ldo ? '多余电压 → 发热' : '开关 + 电感，几乎不发热'}</T>
-          {!ldo && <path d="M300 190 q10 -14 20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#e8dfcc" strokeWidth="1.5" />}
-        </g>
-        <path d="M430 155 H560" stroke={low ? C.bad : C.ok} strokeWidth="3" />
-        <T x={495} y={143} c={low ? C.bad : C.ok} w={700} fs={14}>{vout.toFixed(1)}V</T>
-        {I > 0 && <Flow d="M170 155 H560" color={capOver ? C.bad : C.acc} n={4} dur={1.4} />}
-        <path d="M560 40 V370" stroke={low ? C.bad : C.ok} strokeWidth="4" strokeLinecap="round" />
-        {LOADS.map(([k, name, mA], i) => {
-          const y = 40 + i * 55;
-          const o = !!on[k];
-          return (
-            <g key={k} className="hot" onClick={() => setOn({ ...on, [k]: !o })} style={{ opacity: o ? 1 : 0.45 }}>
-              <path d={`M560 ${y + 22} H600`} stroke={o ? C.ok : C.rule} strokeWidth="2.2" />
-              <rect className="ring" x="596" y={y - 2} width="250" height="48" rx="10" />
-              <rect x="600" y={y + 2} width="242" height="40" rx="8" fill={C.paper} stroke={o ? C.ink : C.rule} strokeWidth="1.4" />
-              <rect x="612" y={y + 14} width="16" height="16" rx="4" fill={o ? C.acc : 'none'} stroke={o ? C.acc : C.mute} strokeWidth="1.5" />
-              {o && <path d={`M615 ${y + 22} l4 4 l7 -8`} stroke="#fff" strokeWidth="2" fill="none" />}
-              <T x={640} y={y + 27} a="start" c={C.ink} fs={13.5}>{name}</T>
-              <T x={830} y={y + 27} a="end" mono fs={12}>{mA}mA</T>
-            </g>
-          );
-        })}
-        <T x={720} y={385} fs={12}>点右边的设备，打开或关掉它</T>
-        <Meter x={40} y={260} w={360} value={I} max={1000} warn={800} label="总电流（稳压芯片最多约 800mA）" unit="mA" />
-        <Meter x={40} y={320} w={360} value={+heat.toFixed(2)} max={3} warn={1} label="稳压芯片发热（超过 1W 就烫手）" unit="W" />
-      </svg>
-    </Fig>
-  );
-}
-
-/* =========================================================
  * 2. 复位和晶振
  * ========================================================= */
 function ResetFig() {
@@ -439,26 +369,6 @@ function ProtFig() {
 
 /* ========================================================= */
 export default {
-  '/circuit/power': {
-    no: '电源', kicker: '外围电路', title: '电源电路：电从哪来、够不够用', Fig: PowerFig,
-    one: '芯片要 3.3V，USB 给的是 5V，电池是 3.7V，适配器可能是 12V。中间负责"变压"的，就是稳压电路。它选错了，最常见的后果是板子莫名其妙地重启。',
-    points: [
-      { t: 'LDO：简单、安静、会发热', d: '多出来的电压全部变成热。5V 转 3.3V、电流不大时最省事。常见型号 AMS1117、ME6211。' },
-      { t: 'DC-DC：省电、不发热', d: '靠开关和电感"搬运"能量，效率 85~95%。12V 转 3.3V、用电池、电流大时用它。' },
-      { t: '注意"压差"', d: 'LDO 的输入要比输出高一截。AMS1117 要高 1V 以上，所以锂电池（3.7V）要选低压差的型号。' },
-      { t: '算一算总电流', d: '把所有设备的电流加起来，留一半余量。ESP32 开 Wi-Fi 时瞬间能到 300~500mA。' },
-    ],
-    pits: [
-      { bad: '舵机、电机也从 3.3V 取电', good: '大电流的东西直接从电池或 5V 取电，只把 GND 连在一起' },
-      { bad: '12V 用 AMS1117 降到 3.3V', good: '压差 8.7V，稍微有点电流就烫手，用 DC-DC 降压模块' },
-      { bad: '稳压芯片旁边不放电容', good: '输入、输出各放一个 10µF + 0.1µF，按数据手册来' },
-    ],
-    ai: '我的板子：[ESP32 + OLED + 两个舵机]，供电是[两节 18650 串联 / USB 5V]。\n请帮我：1）估算每个设备的电流和总电流；2）推荐稳压方案（LDO 还是 DC-DC，具体型号）；\n3）哪些设备应该单独供电；4）画出供电连接示意（文字描述即可）。',
-    quiz: [
-      { q: '用 AMS1117 从 12V 降到 3.3V，输出 300mA，芯片大约发热多少？', a: ['0.1W', '1W', '2.6W', '不发热'], ok: 2, why: '(12 − 3.3) × 0.3 ≈ 2.6W，非常烫。压差大时用 DC-DC。' },
-      { q: '锂电池（3.7V）给 ESP32 供电，用哪种稳压最合适？', a: ['AMS1117', '低压差 LDO（如 ME6211）', '不用稳压直接接', '12V 适配器'], ok: 1, why: '锂电池和 3.3V 只差 0.4V 左右，需要压差很小的 LDO。' },
-    ],
-  },
   '/circuit/reset-xtal': {
     no: '复位 · 晶振', kicker: '外围电路', title: '复位和晶振：芯片的"开关"和"节拍器"', Fig: ResetXtal,
     one: '复位电路决定芯片什么时候开始跑，晶振决定芯片跑得准不准。它们都很小，但少了或者放错了，芯片要么起不来，要么串口全是乱码。',

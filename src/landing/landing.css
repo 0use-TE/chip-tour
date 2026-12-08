@@ -406,8 +406,8 @@
 .cmp-score i.on { background: var(--accent); }
 
 /* 首页：路线图 */
-.route { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 28px 22px 24px; border-radius: 22px; }
-.route-line { position: absolute; left: 10%; right: 10%; top: 54px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 0 40%, var(--rule) 40%); }
+.route { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 12px; padding: 28px 22px 24px; border-radius: 22px; }
+.route-line { display: none; position: absolute; left: 10%; right: 10%; top: 54px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 0 40%, var(--rule) 40%); }
 .route-stop { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .route-head { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; cursor: pointer; color: var(--ink); padding: 0; }
 .route-dot { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 0 0 6px var(--paper); position: relative; z-index: 1; transition: transform .15s; }
@@ -425,7 +425,7 @@
 .route li.more button { color: var(--accent); }
 @media (max-width: 900px) {
   .route { grid-template-columns: 1fr; gap: 18px; }
-  .route-line { left: 49px; right: auto; top: 50px; bottom: 50px; width: 4px; height: auto; background: linear-gradient(var(--accent) 0 40%, var(--rule) 40%); }
+  .route-line { display: block; left: 49px; right: auto; top: 50px; bottom: 50px; width: 4px; height: auto; background: linear-gradient(var(--accent) 0 40%, var(--rule) 40%); }
   .route-stop { align-items: flex-start; text-align: left; display: grid; grid-template-columns: 170px 1fr; }
   .route-head { flex-direction: row; gap: 12px; text-align: left; flex-wrap: wrap; }
   .route ul { border-top: 0; margin: 0; padding: 0; }

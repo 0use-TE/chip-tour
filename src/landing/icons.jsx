@@ -43,6 +43,25 @@ const PATHS = {
       <path d="M18 3L8 18h7l-2 11 11-16h-7z" {...P} />
     </>
   ),
+  circuit: (
+    <>
+      <path d="M4 16h5l2-5 3 10 3-10 3 10 2-5h6" {...P} />
+      <circle cx="4" cy="16" r="1.6" fill="currentColor" /><circle cx="28" cy="16" r="1.6" fill="currentColor" />
+    </>
+  ),
+  bus: (
+    <>
+      <path d="M4 11h3v-4h4v4h4v-4h4v4h4v-4h4" {...P} />
+      <path d="M4 22h24" {...P} /><path d="M24 18l4 4-4 4M8 18l-4 4 4 4" {...P} />
+    </>
+  ),
+  parts: (
+    <>
+      <rect x="4" y="12" width="12" height="8" rx="2" {...P} />
+      <path d="M1 16h3M16 16h3" {...P} />
+      <path d="M23 9v14M27 9v14M19 16h4M27 16h4" {...P} />
+    </>
+  ),
   io: (
     <>
       <rect x="5" y="12" width="22" height="8" rx="1.5" {...P} />
