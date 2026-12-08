@@ -134,3 +134,39 @@
   .lfig-body::after { content: '← 左右滑动查看完整图 →'; display: block; text-align: center; font-size: 11.5px; color: var(--ink-3); padding-top: 4px; position: sticky; left: 0; }
   .pj-rows { grid-template-columns: 1fr; }
 }
+
+/* 降压芯片：引脚和典型电路卡片 */
+.bk-table tr.pickable { cursor: pointer; }
+.bk-table tr.pickable:hover td { background: var(--accent-soft); }
+.bk-table tr.sel td { background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
+.bk-table tr.no.sel, .bk-table tr.no.pickable:hover { opacity: .8; }
+.bk-more { display: block; font-size: 11.5px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+.ds-hint { margin: 18px 0 8px; font-size: 13px; color: var(--ink-3); }
+.ds-card { border: 1px solid var(--rule); border-radius: 16px; background: var(--paper-hi); padding: 16px 18px; }
+.ds-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 10px; }
+.ds-head b { font-size: 19px; color: var(--ink); }
+.ds-head span { font-size: 13px; color: var(--ink-3); }
+.ds-head a { margin-left: auto; font-size: 13.5px; color: var(--accent); text-decoration: none; font-weight: 600; }
+.ds-head a:hover { text-decoration: underline; }
+.ds-nrnd { font-size: 13px; color: var(--bad); background: var(--bad-soft); border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; }
+.ds-grid { display: flex; flex-direction: column; gap: 16px; }
+.ds-left { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 18px; align-items: start; border-top: 1px solid var(--rule-soft); padding-top: 14px; }
+.ds-cwrap { overflow-x: auto; }
+.ds-pkg { width: 100%; height: auto; display: block; }
+.ds-ckt { width: 100%; height: auto; display: block; min-width: 0; }
+.ds-sub { font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.ds-pins { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+.ds-pins td { padding: 5px 6px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; color: var(--ink-2); }
+.ds-pins td.mono { font-family: var(--mono); white-space: nowrap; }
+.ds-parts { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; color: var(--ink-2); columns: 2; column-gap: 20px; }
+.ds-parts li { padding: 3px 0; break-inside: avoid; }
+.ds-parts li span { display: inline-block; min-width: 64px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.ds-note { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.ds-note b { color: var(--ink); }
+.ds-src { margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+@media (max-width: 700px) {
+  .ds-ckt { min-width: 620px; }
+  .ds-left { grid-template-columns: 1fr; }
+  .ds-pkg { max-width: 280px; margin: 0 auto; }
+  .ds-parts { columns: 1; }
+}

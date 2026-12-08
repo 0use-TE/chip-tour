@@ -1,20 +1,21 @@
 import React, { useState } from 'react';
 import { C, Fig, Seg, Toggle, Range, Box, Mark, T, Gnd, Flow, Meter } from '../../lessons/kit.jsx';
+import { ChipCard } from './buckds.jsx';
 
 /*
  * 常见降压芯片。数值是各家数据手册里的典型参数，选型前请再查一遍手册；
  * 价格和货源变化很快，这里只给型号。
  */
 export const BUCKS = [
-  { n: 'LM2596', vin: [4.5, 40], i: 3, f: '150kHz', sync: false, pkg: 'TO-263', note: '老牌经典，现成模块到处都是；频率低，电感大，占地方' },
+  { n: 'LM2596', vin: [4.5, 40], i: 3, f: '150kHz', sync: false, pkg: 'TO-263 / TO-220', note: '老牌经典，现成模块到处都是；频率低，电感大，占地方' },
   { n: 'XL1509', vin: [4.5, 40], i: 2, f: '150kHz', sync: false, pkg: 'SOP-8', note: '国产常用，24V 转 5V 很常见' },
-  { n: 'TPS5430', vin: [5.5, 36], i: 3, f: '500kHz', sync: false, pkg: 'SO-8 散热焊盘', note: 'TI 经典款，参考设计多' },
-  { n: 'TPS54360', vin: [4.5, 60], i: 3.5, f: '可调', sync: false, pkg: 'SO-8 散热焊盘', note: '耐压 60V，工业 24V 现场余量充足' },
+  { n: 'TPS5430', vin: [5.5, 36], i: 3, f: '500kHz', sync: false, pkg: 'HSOIC-8 散热焊盘', note: 'TI 经典款，参考设计多' },
+  { n: 'TPS54360', vin: [4.5, 60], i: 3.5, f: '0.1~2.5MHz', sync: false, pkg: 'HSOIC-8 散热焊盘', note: '耐压 60V，工业 24V 现场余量充足' },
   { n: 'LMR16006', vin: [4, 60], i: 0.6, f: '0.7 / 2.1MHz', sync: false, pkg: 'SOT-23-6', note: '电流小、耐压高，专门给单片机这类小负载供电' },
-  { n: 'MP2451', vin: [3.3, 36], i: 0.6, f: '2MHz', sync: false, pkg: 'TSOT-23-6', note: '个头小，小电流场合' },
-  { n: 'AP63203 / AP63205', vin: [3.8, 32], i: 2, f: '1.1MHz', sync: true, pkg: 'TSOT-23-6', fixed: [3.3, 5], note: '固定输出 3.3V / 5V，连反馈电阻都省了' },
-  { n: 'MP1584', vin: [4.5, 28], i: 3, f: '可调', sync: false, pkg: 'SOIC-8E', note: '小模块常用，接 24V 余量偏小' },
-  { n: 'MP2307', vin: [4.75, 23], i: 3, f: '340kHz', sync: true, pkg: 'SOIC-8E', note: '12V 转 5V 的老熟人' },
+  { n: 'MP2451', vin: [3.3, 36], i: 0.6, f: '2MHz', sync: false, pkg: 'SOT-23-6', note: '个头小，小电流场合' },
+  { n: 'AP63203 / AP63205', vin: [3.8, 32], i: 2, f: '1.1MHz', sync: true, pkg: 'TSOT-26', fixed: [3.3, 5], note: '固定输出 3.3V / 5V，连反馈电阻都省了' },
+  { n: 'MP1584', vin: [4.5, 28], i: 3, f: '0.1~1.5MHz', sync: false, pkg: 'SOIC-8E', note: '小模块常用，接 24V 余量偏小；官方已不推荐新设计' },
+  { n: 'MP2307', vin: [4.75, 23], i: 3, f: '340kHz', sync: true, pkg: 'SOIC-8E', note: '12V 转 5V 的老熟人；官方已不推荐新设计' },
   { n: 'TPS563200', vin: [4.5, 17], i: 3, f: '650kHz', sync: true, pkg: 'SOT-23-6', note: '12V 系统用，外围元件少' },
   { n: 'SY8089', vin: [2.7, 5.5], i: 2, f: '1MHz', sync: true, pkg: 'SOT-23-5', note: '5V 转 3.3V 的小降压，比 LDO 凉快得多' },
 ];
@@ -235,6 +236,7 @@ function IcFig() {
     return { ...b, s, why };
   }).sort((a, b) => rank[a.s] - rank[b.s]);
   const okN = rows.filter((r) => r.s === 'ok').length;
+  const [pick, setPick] = useState('TPS5430');
 
   return (
     <Fig
@@ -253,8 +255,8 @@ function IcFig() {
           <thead><tr><th>型号</th><th>输入范围</th><th>最大电流</th><th>频率</th><th>整流</th><th>封装</th><th>结论</th></tr></thead>
           <tbody>
             {rows.map((b) => (
-              <tr key={b.n} className={b.s}>
-                <td><b>{b.n}</b></td>
+              <tr key={b.n} className={`${b.s} pickable${pick === b.n ? ' sel' : ''}`} onClick={() => setPick(b.n)} title="点一下看引脚和典型电路">
+                <td><b>{b.n}</b><span className="bk-more">引脚 ›</span></td>
                 <td className="mono">{b.vin[0]}~{b.vin[1]}V</td>
                 <td className="mono">{b.i}A</td>
                 <td className="mono">{b.f}</td>
@@ -266,6 +268,8 @@ function IcFig() {
           </tbody>
         </table>
       </div>
+      <div className="ds-hint">点表格里任意一行，看这颗芯片的引脚和数据手册上的典型接法 ↓</div>
+      <ChipCard n={pick} />
     </Fig>
   );
 }
