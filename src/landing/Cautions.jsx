@@ -83,22 +83,134 @@ function Wifi() {
   );
 }
 
-export default function Cautions({ onPins }) {
-  const cards = [
-    { t: '引脚只认 3.3V', d: '5V 的信号直接接上去可能烧坏引脚。中间加一个电平转换模块。', fig: <Level /> },
-    { t: '电机、舵机单独供电', d: '它们启动时电流很大，会把板子拖到重启。用电池单独供电，GND 接在一起。', fig: <Power /> },
-    { t: '有些引脚别乱用', d: '有的接着 Flash，有的影响启动，有的只能输入。接线前查一下。', fig: <Pins onPins={onPins} /> },
-    { t: '只支持 2.4GHz Wi-Fi', d: '连不上网时，先看看是不是连成了 5G 的那个 Wi-Fi。', fig: <Wifi /> },
-  ];
+function Swd() {
+  return (
+    <svg viewBox="0 0 300 150">
+      <Box x={10} y={50} w={74} h={48} label="ST-Link" sub="下载器" />
+      <Box x={200} y={44} w={90} h={60} label="芯片" dark sub="SWDIO · SWCLK" />
+      <path d="M84 64 H200 M84 84 H200" stroke={BAD} strokeWidth="2.2" strokeDasharray="5 4" />
+      <Mark x={142} y={74} />
+      <text x="142" y="34" textAnchor="middle" fontSize="11" fill={BAD}>代码把这两个脚改成了普通 IO</text>
+      <text x="150" y="130" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={OK}>解决：按住 RESET 再点下载，看到开始写入就松手</text>
+    </svg>
+  );
+}
+
+function Usb() {
+  return (
+    <svg viewBox="0 0 300 150">
+      <Box x={10} y={14} w={70} h={40} label="电脑 USB" />
+      <path d="M80 34 H200" stroke={BAD} strokeWidth="2.4" /><Mark x={140} y={34} />
+      <text x="140" y="60" textAnchor="middle" fontSize="11" fill={MUTE}>只能供电，传不了程序</text>
+      <Box x={200} y={14} w={90} h={40} label="蓝色小板" dark />
+      <Box x={10} y={92} w={70} h={40} label="ST-Link" />
+      <path d="M80 112 H200" stroke={OK} strokeWidth="2.4" /><Mark x={140} y={112} ok />
+      <text x="140" y="140" textAnchor="middle" fontSize="11" fill={MUTE}>接板子一头的 4 针 SWD 口</text>
+      <Box x={200} y={92} w={90} h={40} label="蓝色小板" dark />
+    </svg>
+  );
+}
+
+function Fake() {
+  return (
+    <svg viewBox="0 0 300 150">
+      {[[30, 'STM32F103', OK], [170, 'CKS32F103', 'var(--k-ctl)']].map(([x, l, c]) => (
+        <g key={l}>
+          <rect x={x} y="24" width="100" height="72" rx="6" fill="#2b2823" />
+          {[0, 1, 2, 3, 4, 5].map((k) => <rect key={k} x={x + 8 + k * 15} y="16" width="6" height="8" fill="#b9b1a0" />)}
+          {[0, 1, 2, 3, 4, 5].map((k) => <rect key={k} x={x + 8 + k * 15} y="96" width="6" height="8" fill="#b9b1a0" />)}
+          <text x={x + 50} y="64" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#f6f1e6">{l}</text>
+          <text x={x + 50} y="128" textAnchor="middle" fontSize="11" fill={c}>{x < 100 ? '原装' : '兼容 / 打磨'}</text>
+        </g>
+      ))}
+      <text x="150" y="64" textAnchor="middle" fontSize="22" fill={MUTE}>≠</text>
+    </svg>
+  );
+}
+
+function Ft() {
+  return (
+    <svg viewBox="0 0 300 150">
+      <Box x={10} y={14} w={70} h={40} label="5V 模块" />
+      <path d="M80 34 H200" stroke={OK} strokeWidth="2.4" /><Mark x={140} y={34} ok />
+      <Box x={200} y={14} w={90} h={40} label="FT 引脚" dark sub="PB6~PB15 等" />
+      <Box x={10} y={92} w={70} h={40} label="5V 模块" />
+      <path d="M80 112 H200" stroke={BAD} strokeWidth="2.4" /><Mark x={140} y={112} />
+      <Box x={200} y={92} w={90} h={40} label="模拟输入脚" dark sub="PA0~PA7" />
+    </svg>
+  );
+}
+
+function Vcc() {
+  return (
+    <svg viewBox="0 0 300 150">
+      <Box x={10} y={50} w={64} h={46} label="5V 供电" />
+      <path d="M74 73 H110" stroke={INK} strokeWidth="1.8" />
+      <Box x={110} y={44} w={80} h={58} label="PY32" dark sub="引脚也是 5V" />
+      <path d="M190 73 H226" stroke={BAD} strokeWidth="2.4" /><Mark x={208} y={96} />
+      <Box x={226} y={50} w={64} h={46} label="3.3V 模块" />
+      <text x="150" y="30" textAnchor="middle" fontSize="11.5" fill={MUTE}>引脚输出的电压 = 你给芯片供的电压</text>
+      <text x="150" y="134" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={OK}>接 3.3V 模块时，芯片也用 3.3V 供电</text>
+    </svg>
+  );
+}
+
+function Small() {
+  const bar = (y, label, w, txt, c) => (
+    <g>
+      <text x="10" y={y + 14} fontSize="12" fontWeight="600" fill={INK}>{label}</text>
+      <rect x="80" y={y} width="210" height="20" rx="4" fill="var(--paper-lo)" />
+      <rect x="80" y={y} width={w} height="20" rx="4" fill={c} />
+      <text x={86 + w} y={y + 14} fontSize="11" fill={MUTE}>{txt}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 300 150">
+      <text x="10" y="20" fontSize="11.5" fill={MUTE}>能放多少程序（Flash）</text>
+      {bar(32, 'ESP32', 210, '', 'var(--k-dig)')}
+      <text x="250" y="46" fontSize="11" fill="#fff" fontWeight="700">4 MB</text>
+      {bar(62, 'STM32', 14, '64 KB', 'var(--k-dig)')}
+      {bar(92, 'PY32', 4, '20 KB', BAD)}
+      <text x="150" y="140" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={BAD}>printf 浮点、大字库，一用就装不下</text>
+    </svg>
+  );
+}
+
+function Docs() {
+  return (
+    <svg viewBox="0 0 300 150">
+      <g transform="translate(20 22)">
+        <rect width="80" height="100" rx="4" fill="var(--paper-hi)" stroke={INK} strokeWidth="1.4" />
+        {[0, 1, 2, 3, 4, 5].map((k) => <path key={k} d={`M12 ${18 + k * 13} H${k % 2 ? 56 : 68}`} stroke={MUTE} strokeWidth="2" />)}
+        <text x="40" y="118" textAnchor="middle" fontSize="11" fill={MUTE}>官方例程 / 手册</text>
+      </g>
+      <path d="M112 72 H170" stroke={OK} strokeWidth="2.4" markerEnd="url(#cau-arr)" />
+      <text x="141" y="62" textAnchor="middle" fontSize="11" fill={OK}>一起发给</text>
+      <defs><marker id="cau-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill={OK} /></marker></defs>
+      <g transform="translate(180 40)">
+        <rect width="100" height="64" rx="14" fill="var(--accent)" />
+        <text x="50" y="38" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">AI</text>
+        <path d="M24 64 l-8 14 l22 -14" fill="var(--accent)" />
+      </g>
+    </svg>
+  );
+}
+
+const FIGS = { level: Level, power: Power, pins: Pins, wifi: Wifi, swd: Swd, usb: Usb, fake: Fake, ft: Ft, vcc: Vcc, small: Small, docs: Docs };
+
+export default function Cautions({ items, onPins }) {
   return (
     <div className="caution-grid">
-      {cards.map((c) => (
-        <div key={c.t} className="caution">
-          <div className="c-fig">{c.fig}</div>
-          <h4>{c.t}</h4>
-          <p>{c.d}</p>
-        </div>
-      ))}
+      {items.map((c) => {
+        const Fig = FIGS[c.fig];
+        return (
+          <div key={c.t} className="caution">
+            <div className="c-fig">{Fig && <Fig onPins={onPins} />}</div>
+            <h4>{c.t}</h4>
+            <p>{c.d}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

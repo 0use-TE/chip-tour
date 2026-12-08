@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { CloseOutlined, PlayCircleFilled } from '@ant-design/icons';
+import { CloseOutlined } from '@ant-design/icons';
 import { createBoardScene } from '../three/boardScene.js';
 import { PARTS } from '../data/simple.js';
 import { J2, J3 } from '../data/board-data.js';
-import { scrollToSection } from '../App.jsx';
 
 const NAME = Object.fromEntries(PARTS.map((p, i) => [p.id, { ...p, no: i + 1 }]));
 const INSIDE = ['soc', 'flash', 'xtal'];
@@ -17,7 +16,9 @@ function pinLabel(id) {
   return { name: p.gpio != null ? `GPIO ${p.gpio}` : p.name, note };
 }
 
-export default function Hero({ hostRef, sceneRef, selected, setSelected }) {
+/** 3D 开发板舞台。variant='hero' 铺满首屏；'box' 嵌在页面里的一个框。 */
+export default function BoardStage({ variant = 'hero', sceneRef, selected, setSelected, card, partExtra }) {
+  const hostRef = React.useRef(null);
   const [failed, setFailed] = useState(false);
   const [hover, setHover] = useState(null);
   const [shield, setShield] = useState(false);
@@ -27,7 +28,7 @@ export default function Hero({ hostRef, sceneRef, selected, setSelected }) {
     let s;
     try {
       s = createBoardScene(hostRef.current, {
-        viewShift: 0.17,
+        viewShift: variant === 'hero' ? 0.17 : 0,
         autoRotate: true,
         onSelect: (id) => {
           if (id && id.startsWith('pin:')) return;
@@ -60,27 +61,22 @@ export default function Hero({ hostRef, sceneRef, selected, setSelected }) {
   }
 
   return (
-    <section id="sec-top" className="hero">
+    <section className={variant === 'hero' ? 'hero' : 'board-box'}>
       <div className="hero-stage" ref={hostRef}>
         {tip && <div className="hero-tip" style={{ left: hover.x, top: hover.y }}>{tip}</div>}
       </div>
 
-      <div className="hero-card frost">
-        <div className="eyebrow"><span>乐鑫 ESPRESSIF · 2016</span><span>ESP32 DevKitC</span></div>
-        <h1>ESP32 开发板</h1>
-        <p className="lede">代码可以交给 AI 写，<br />但这块板子在干什么，你得心里有数。</p>
-        <div className="hero-actions">
-          <button type="button" className="pill dark" onClick={() => scrollToSection('upload')}>
-            <PlayCircleFilled /> 点下"上传"之后发生了什么
-          </button>
-          <span className="pill ghost static"><i className="bars" />入门</span>
+      {card && (
+        <div className="hero-card frost">
+          {card}
+          <p className="hero-foot">
+            {failed
+              ? '你的浏览器没有开启 WebGL，3D 模型显示不了。下面的内容不受影响。'
+              : '拖动旋转，按住 Ctrl 滚轮缩放。点任意零件，看看它是干什么的。'}
+          </p>
         </div>
-        <p className="hero-foot">
-          {failed
-            ? '你的浏览器没有开启 WebGL，3D 模型显示不了。下面的内容不受影响。'
-            : '拖动旋转，按住 Ctrl 滚轮缩放。点任意零件，看看它是干什么的。'}
-        </p>
-      </div>
+      )}
+      {!card && failed && <div className="box-fail">你的浏览器没有开启 WebGL，3D 模型显示不了。下面的零件列表不受影响。</div>}
 
       {sel && (
         <div className="part-pop frost" key={sel.id}>
@@ -88,6 +84,7 @@ export default function Hero({ hostRef, sceneRef, selected, setSelected }) {
           <div className="eyebrow"><span>{String(sel.no).padStart(2, '0')} / {String(PARTS.length).padStart(2, '0')}</span><span>{sel.role}</span></div>
           <h3>{sel.name}</h3>
           <p>{sel.text}</p>
+          {partExtra && partExtra(sel.id)}
         </div>
       )}
 

@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import { CheckOutlined, CloseOutlined, ReloadOutlined, ArrowRightOutlined } from '@ant-design/icons';
-import { QUIZ } from '../data/simple.js';
 
-export default function Quiz() {
+export default function Quiz({ items: QUIZ }) {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState(null);
   const [score, setScore] = useState(0);
   const done = i >= QUIZ.length;
 
   if (done) {
-    const msg = score === QUIZ.length ? '全对！这块板子你已经心里有数了。' : score >= 4 ? '很不错，剩下的回头翻一翻就懂了。' : '没关系，往上翻翻再来一次。';
+    const msg = score === QUIZ.length ? '全对！这块板子你已经心里有数了。' : score >= QUIZ.length * 0.6 ? '很不错，剩下的回头翻一翻就懂了。' : '没关系，往上翻翻再来一次。';
     return (
       <div className="quiz frost">
         <div className="eyebrow"><span>完成</span></div>

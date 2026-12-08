@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ReloadOutlined, ArrowRightOutlined } from '@ant-design/icons';
-import { BOOT_STAGES, BOOT_LOG } from '../data/simple.js';
 import { useInView } from './useInView.js';
 
-const COLOR = Object.fromEntries(BOOT_STAGES.map((s) => [s.k, s.color]));
-
-export default function BootFlow() {
+export default function BootFlow({ data }) {
+  const { stages: BOOT_STAGES, log: BOOT_LOG, monitor, resetBtn, tip } = data;
+  const COLOR = Object.fromEntries(BOOT_STAGES.map((s) => [s.k, s.color]));
   const [n, setN] = useState(0);         // 已经打印了几行
   const [focus, setFocus] = useState(null);
   const [ref, inView] = useInView();
@@ -18,7 +17,7 @@ export default function BootFlow() {
     let i = 0;
     const id = setInterval(() => { i += 1; setN(i); if (i >= BOOT_LOG.length) clearInterval(id); }, 650);
     return () => clearInterval(id);
-  }, [run]);
+  }, [run, BOOT_LOG]);
 
   const cur = n > 0 ? BOOT_LOG[Math.min(n, BOOT_LOG.length) - 1].s : null;
   const active = focus || cur;
@@ -50,8 +49,8 @@ export default function BootFlow() {
       <div className="monitor">
         <div className="monitor-bar">
           <span className="dots"><i /><i /><i /></span>
-          <span>串口监视器 · 115200</span>
-          <button type="button" className="pill small" onClick={() => setRun((r) => r + 1)}><ReloadOutlined /> 按一下 EN 重启</button>
+          <span>{monitor}</span>
+          <button type="button" className="pill small" onClick={() => setRun((r) => r + 1)}><ReloadOutlined /> {resetBtn}</button>
         </div>
         <div className="monitor-body">
           {BOOT_LOG.slice(0, n).map((l, i) => (
@@ -63,7 +62,7 @@ export default function BootFlow() {
           {n < BOOT_LOG.length && <div className="mline"><code className="caret">▌</code></div>}
         </div>
       </div>
-      <p className="muted small-note">小技巧：板子出问题时，先打开串口监视器按一下 EN，把这些日志整段复制给 AI，比描述现象有用得多。</p>
+      <p className="muted small-note">{tip}</p>
     </div>
   );
 }

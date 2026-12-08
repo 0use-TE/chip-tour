@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RobotOutlined } from '@ant-design/icons';
-import { buttonsResult } from '../data/simple.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -25,7 +24,8 @@ function Key({ label, sub, down, onDown, onUp, onClick, hint }) {
   );
 }
 
-export default function ButtonsLab() {
+export default function ButtonsLab({ data, chip }) {
+  const buttonsResult = data.result;
   const [boot, setBoot] = useState(false);     // BOOT 是否按着
   const [bootLatch, setBootLatch] = useState(false); // 点击切换"一直按住"
   const [en, setEn] = useState(false);
@@ -65,25 +65,27 @@ export default function ButtonsLab() {
               <b>{state.title}</b>
               {state.log && <code>{state.log}</code>}
             </div>
-            <span>ESP32</span>
+            <span>{chip}</span>
           </div>
           <div className="mini-usb" />
           <div className="keys">
-            <Key label="EN" sub="复位 / 重启" down={en} onClick={() => !auto && pressEn()} hint="点一下" />
+            <Key label={data.reset[0]} sub={data.reset[1]} down={en} onClick={() => !auto && pressEn()} hint="点一下" />
             <Key
-              label="BOOT"
-              sub="选择启动方式"
+              label={data.boot[0]}
+              sub={data.boot[1]}
               down={held}
               onClick={() => !auto && setBootLatch((v) => !v)}
-              hint={bootLatch ? '已按住（再点松开）' : '点一下 = 一直按住'}
+              hint={(data.latchHint || ['已按住（再点松开）', '点一下 = 一直按住'])[bootLatch ? 0 : 1]}
             />
           </div>
         </div>
         <div className="lab-actions">
-          <button type="button" className="pill dark" onClick={autoPress} disabled={auto}>
-            <RobotOutlined /> 让上传工具替我按
-          </button>
-          <span className="muted">先按住 BOOT，再按 EN，然后松开 BOOT</span>
+          {data.auto && (
+            <button type="button" className="pill dark" onClick={autoPress} disabled={auto}>
+              <RobotOutlined /> {data.auto}
+            </button>
+          )}
+          <span className="muted">{data.autoNote}</span>
         </div>
       </div>
 
@@ -94,15 +96,13 @@ export default function ButtonsLab() {
           <p>{state.text || '　'}</p>
         </div>
         <table className="combo">
-          <thead><tr><th>按一下 EN 的时候，BOOT…</th><th>结果</th></tr></thead>
+          <thead><tr><th>按一下 {data.reset[0]} 的时候，{data.boot[0]}…</th><th>结果</th></tr></thead>
           <tbody>
-            <tr className={!held ? 'cur' : ''}><td>没按</td><td><b className="ok">运行程序</b>（平时都是这样）</td></tr>
-            <tr className={held ? 'cur' : ''}><td>按住</td><td><b className="warn">等待下载</b>（上传前要这样）</td></tr>
+            <tr className={!held ? 'cur' : ''}><td>{data.rows[0][0]}</td><td><b className="ok">{data.rows[0][1]}</b>{data.rows[0][2]}</td></tr>
+            <tr className={held ? 'cur' : ''}><td>{data.rows[1][0]}</td><td><b className="warn">{data.rows[1][1]}</b>{data.rows[1][2]}</td></tr>
           </tbody>
         </table>
-        <p className="muted">
-          记住一句话就够了：<b>BOOT 决定"去哪"，EN 负责"出发"</b>。芯片只在重启那一瞬间看 BOOT，启动后再按 BOOT 就没用了。
-        </p>
+        <p className="muted">{data.motto}</p>
       </div>
     </div>
   );

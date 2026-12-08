@@ -47,7 +47,7 @@ function Dot({ path, dur = 2, color, begin = 0, r = 4 }) {
   );
 }
 
-function MiniFig({ kind, color }) {
+function MiniFig({ kind, color, chip }) {
   const c = color;
   let body = null;
   if (kind === 'out') {
@@ -110,7 +110,7 @@ function MiniFig({ kind, color }) {
   } else if (kind === 'i2c') {
     body = (
       <>
-        <Chip x={10} y={40} />
+        <Chip label={chip} x={10} y={40} />
         <path d="M80 54 H345" stroke={c} strokeWidth="2.2" /><text x="88" y="48" fontSize="10.5" fill={c} className="svg-mono">SDA</text>
         <path d="M80 74 H345" stroke={INK} strokeWidth="1.6" /><text x="88" y="90" fontSize="10.5" fill={MUTE} className="svg-mono">SCL</text>
         {[[150, 'OLED 屏', '0x3C'], [262, '温湿度', '0x76']].map(([x, l, a]) => (
@@ -128,7 +128,7 @@ function MiniFig({ kind, color }) {
     const L = [['SCK', 36], ['MOSI', 60], ['MISO', 84], ['CS', 108]];
     body = (
       <>
-        <Chip x={10} y={36} h={84} />
+        <Chip label={chip} x={10} y={36} h={84} />
         <Dev x={262} y={36} w={88} h={84} label="SD 卡" />
         {L.map(([n, y]) => (
           <g key={n}>
@@ -144,7 +144,7 @@ function MiniFig({ kind, color }) {
   } else if (kind === 'uart') {
     body = (
       <>
-        <Chip x={20} y={44} w={80} h={60} />
+        <Chip label={chip} x={20} y={44} w={80} h={60} />
         <Dev x={260} y={44} w={80} h={60} label="GPS" />
         <text x="108" y="62" fontSize="10.5" fill={c} className="svg-mono">TX</text>
         <text x="108" y="96" fontSize="10.5" fill={MUTE} className="svg-mono">RX</text>
@@ -160,7 +160,7 @@ function MiniFig({ kind, color }) {
   } else if (kind === 'wifi') {
     body = (
       <>
-        <Chip x={20} y={50} />
+        <Chip label={chip} x={20} y={50} />
         {[0, 1, 2].map((i) => (
           <path key={i} d={`M${100 + i * 16} ${50 - i * 6} q14 25 0 50`} fill="none" stroke={c} strokeWidth="2" opacity={1 - i * 0.25}>
             <animate attributeName="opacity" values="0.15;1;0.15" dur="1.6s" begin={`${i * 0.25}s`} repeatCount="indefinite" />
@@ -181,24 +181,25 @@ const POS = PERIPHS.map((_, i) => {
   return [CX + Math.cos(a) * 240, CY + Math.sin(a) * 180];
 });
 
-export default function Peripherals() {
+export default function Peripherals({ chip = 'ESP32', over = {} }) {
   const [sel, setSel] = useState('oled');
-  const p = PERIPHS.find((x) => x.id === sel);
+  const p = { ...PERIPHS.find((x) => x.id === sel), ...(over[sel] || {}) };
 
   return (
     <div className="periph">
       <div className="periph-hub frost">
-        <svg viewBox={`0 0 ${W} ${H}`} className="hub-svg" role="img" aria-label="ESP32 能连接的外设">
+        <svg viewBox={`0 0 ${W} ${H}`} className="hub-svg" role="img" aria-label={`${chip} 能连接的外设`}>
           {PERIPHS.map((x, i) => {
             const [px, py] = POS[i];
             const on = x.id === sel;
+            const na = over[x.id]?.na;
             const mx = (CX + px) / 2, my = (CY + py) / 2;
             return (
               <g key={x.id} style={{ color: x.color }}>
-                <line x1={CX} y1={CY} x2={px} y2={py} stroke={on ? x.color : 'var(--rule)'} strokeWidth={on ? 3 : 1.6} strokeDasharray={x.id === 'phone' ? '4 6' : undefined} className={on ? 'dash-run' : ''} />
+                <line x1={CX} y1={CY} x2={px} y2={py} stroke={on ? x.color : 'var(--rule)'} strokeWidth={on ? 3 : 1.6} strokeDasharray={x.id === 'phone' || na ? '4 6' : undefined} className={on && !na ? 'dash-run' : ''} />
                 <g transform={`translate(${mx} ${my})`}>
                   <rect x="-44" y="-11" width="88" height="22" rx="11" fill={on ? x.color : 'var(--paper-hi)'} stroke={on ? x.color : 'var(--rule)'} />
-                  <text y="4" textAnchor="middle" fontSize="11.5" fontWeight="600" fill={on ? '#fff' : x.color}>{x.iface}</text>
+                  <text y="4" textAnchor="middle" fontSize="11.5" fontWeight="600" fill={on ? '#fff' : x.color}>{na ? '不支持' : x.iface}</text>
                 </g>
               </g>
             );
@@ -206,13 +207,14 @@ export default function Peripherals() {
           <g>
             <rect x={CX - 70} y={CY - 44} width="140" height="88" rx="12" fill="#2b2823" />
             <rect x={CX - 58} y={CY - 32} width="116" height="64" rx="6" fill="none" stroke="rgba(255,255,255,.2)" />
-            <text x={CX} y={CY + 7} textAnchor="middle" fontSize="20" fontWeight="700" fill="#f6f1e6">ESP32</text>
+            <text x={CX} y={CY + 7} textAnchor="middle" fontSize="20" fontWeight="700" fill="#f6f1e6">{chip}</text>
           </g>
           {PERIPHS.map((x, i) => {
             const [px, py] = POS[i];
             const on = x.id === sel;
+            const na = over[x.id]?.na;
             return (
-              <g key={x.id} className="hub-node" transform={`translate(${px} ${py})`} onClick={() => setSel(x.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSel(x.id)} tabIndex={0} role="button" aria-pressed={on} aria-label={x.name}>
+              <g key={x.id} className="hub-node" opacity={na && !on ? 0.5 : 1} transform={`translate(${px} ${py})`} onClick={() => setSel(x.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSel(x.id)} tabIndex={0} role="button" aria-pressed={on} aria-label={x.name}>
                 <rect x="-76" y="-30" width="152" height="60" rx="12" fill={on ? 'var(--paper-hi)' : 'var(--paper)'} stroke={on ? x.color : 'var(--rule)'} strokeWidth={on ? 2.6 : 1.2} />
                 <g transform="translate(-64 -12)" style={{ color: on ? x.color : 'var(--ink-2)' }}><PIcon id={x.id} /></g>
                 <text x="-36" y="5" fontSize="12.5" fontWeight="600" fill={INK}>{x.name}</text>
@@ -226,13 +228,19 @@ export default function Peripherals() {
       <div className="periph-detail frost" key={p.id} style={{ '--pc': p.color }}>
         <div className="pd-tag">{p.iface}</div>
         <h3>{p.name}</h3>
-        <p className="pd-how">{p.how}</p>
-        <div className="pd-fig"><MiniFig kind={p.fig} color={p.color} /></div>
-        <dl className="pd-list">
-          <dt>怎么接</dt><dd>{p.wires}</dd>
-          <dt>推荐引脚</dt><dd>{p.pins}</dd>
-        </dl>
-        <div className="pd-ai"><MessageOutlined /><span>跟 AI 这么说：<q>{p.ai}</q></span></div>
+        {p.na ? (
+          <p className="pd-how pd-na">{p.na}</p>
+        ) : (
+          <>
+            <p className="pd-how">{p.how}</p>
+            <div className="pd-fig"><MiniFig kind={p.fig} color={p.color} chip={chip} /></div>
+            <dl className="pd-list">
+              <dt>怎么接</dt><dd>{p.wires}</dd>
+              <dt>推荐引脚</dt><dd>{p.pins}</dd>
+            </dl>
+            <div className="pd-ai"><MessageOutlined /><span>跟 AI 这么说：<q>{p.ai}</q></span></div>
+          </>
+        )}
       </div>
     </div>
   );

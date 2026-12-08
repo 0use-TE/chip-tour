@@ -3,10 +3,13 @@ import { Routes, Route, useLocation, useNavigate, Navigate, NavLink } from 'reac
 import { ConfigProvider, Spin } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { ArrowLeftOutlined, DownOutlined } from '@ant-design/icons';
-import { DEEP } from './data/simple.js';
+import { TRACKS, ALL_DEEP, REDIRECTS, trackOf } from './content/tracks.js';
 
-const Landing = lazy(() => import('./pages/Landing.jsx'));
-const Home = lazy(() => import('./pages/Home.jsx'));
+const HomeHub = lazy(() => import('./pages/HomeHub.jsx'));
+const ChipPage = lazy(() => import('./pages/ChipPage.jsx'));
+const ChipCompare = lazy(() => import('./pages/ChipCompare.jsx'));
+const TrackPage = lazy(() => import('./pages/TrackPage.jsx'));
+const Arch = lazy(() => import('./pages/Home.jsx'));
 const Boot = lazy(() => import('./pages/Boot.jsx'));
 const AutoReset = lazy(() => import('./pages/AutoReset.jsx'));
 const Chain = lazy(() => import('./pages/Chain.jsx'));
@@ -14,29 +17,11 @@ const Strapping = lazy(() => import('./pages/Strapping.jsx'));
 const Protocol = lazy(() => import('./pages/Protocol.jsx'));
 const Jtag = lazy(() => import('./pages/Jtag.jsx'));
 
-const DEEP_EL = { '/arch': <Home />, '/boot': <Boot />, '/autoreset': <AutoReset />, '/chain': <Chain />, '/strapping': <Strapping />, '/protocol': <Protocol />, '/jtag': <Jtag /> };
-
-export const SECTIONS = [
-  ['top', '开发板'],
-  ['periph', '接什么'],
-  ['pins', '引脚'],
-  ['upload', '上传'],
-  ['boot', '启动'],
-  ['buttons', '按键'],
-  ['pitfalls', '踩坑'],
-  ['ai', 'AI 协作'],
-  ['quiz', '测验'],
-  ['deep', '深入'],
-];
-
-/** 顶部导航分组：一级是大类，悬停展开二级 */
-const NAV_GROUPS = [
-  { label: '认识它', items: [['top', '开发板', '板子上都有什么'], ['periph', '接什么', '灯、屏幕、传感器怎么接'], ['pins', '引脚地图', '哪些能用，哪些别碰']] },
-  { label: '跑起来', items: [['upload', '上传', '点下上传之后的四步'], ['boot', '启动', '上电后的三棒接力'], ['buttons', '按键', 'EN 和 BOOT 自己试试']] },
-  { label: '动手做', items: [['pitfalls', '踩坑', '常见问题和排查流程图'], ['ai', 'AI 协作', '怎么让 AI 写好代码']] },
-  { label: '测验', id: 'quiz' },
-  { label: '深入', id: 'deep', deep: true },
-];
+const DEEP_EL = {
+  '/chip/esp32/arch': <Arch />, '/chip/esp32/boot': <Boot />, '/chip/esp32/strapping': <Strapping />,
+  '/circuit/autoreset': <AutoReset />, '/circuit/chain': <Chain />,
+  '/debug/protocol': <Protocol />, '/debug/jtag': <Jtag />,
+};
 
 const themeCfg = {
   token: {
@@ -75,66 +60,44 @@ function useScrolled() {
   return s;
 }
 
-/** 首页内滚动到某个区块（HashRouter 下不能用 #锚点） */
-export function scrollToSection(id) {
+/** 页面内滚动到某个区块（HashRouter 下不能用 #锚点）。offset 留出顶部固定栏的高度 */
+export function scrollToSection(id, offset = 64) {
   const el = document.getElementById(`sec-${id}`);
-  if (el) window.scrollTo({ top: id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' });
+  if (el) window.scrollTo({ top: id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
 }
 
-function useActiveSection(enabled) {
-  const [act, setAct] = useState('top');
-  useEffect(() => {
-    if (!enabled) return undefined;
-    const on = () => {
-      let cur = 'top';
-      for (const [id] of SECTIONS) {
-        const el = document.getElementById(`sec-${id}`);
-        if (el && el.getBoundingClientRect().top < 140) cur = id;
-      }
-      setAct(cur);
-    };
-    on(); window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, [enabled]);
-  return act;
-}
-
-function NavGroup({ g, active, go, nav }) {
+function NavGroup({ t, active, nav }) {
   const [open, setOpen] = useState(false);
-  const ids = g.items ? g.items.map((i) => i[0]) : [g.id];
-  const on = ids.includes(active);
-  const hasMenu = g.items || g.deep;
-  const pick = (fn) => { setOpen(false); fn(); };
+  const pick = (to) => { setOpen(false); nav(to); };
+  const Item = ({ it }) => (it.soon ? (
+    <div className="nav-soon" role="menuitem" aria-disabled="true"><b>{it.t}<i>筹备中</i></b><span>{it.d}</span></div>
+  ) : (
+    <button type="button" role="menuitem" onClick={() => pick(it.to)}><b>{it.t}</b><span>{it.d}</span></button>
+  ));
   return (
     <div
       className={`nav-grp ${open ? 'open' : ''}`}
-      onPointerEnter={(e) => hasMenu && e.pointerType === 'mouse' && setOpen(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
     >
       <button
-        type="button" className={`nav-top ${on ? 'on' : ''}`} aria-haspopup={hasMenu ? 'true' : undefined} aria-expanded={hasMenu ? open : undefined}
-        onClick={() => (hasMenu && !open ? setOpen(true) : pick(() => go(ids[0])))}
+        type="button" className={`nav-top ${active ? 'on' : ''}`} aria-haspopup="true" aria-expanded={open}
+        onClick={() => (open ? pick(t.path) : setOpen(true))}
       >
-        {g.label}{hasMenu && <DownOutlined className="caret" />}
+        {t.label}<DownOutlined className="caret" />
       </button>
-      {hasMenu && (
-        <div className="nav-menu" role="menu">
-          {g.items && g.items.map(([id, t, d]) => (
-            <button key={id} type="button" role="menuitem" className={active === id ? 'on' : ''} onClick={() => pick(() => go(id))}>
-              <b>{t}</b><span>{d}</span>
-            </button>
-          ))}
-          {g.deep && (
-            <>
-              <button type="button" role="menuitem" onClick={() => pick(() => go('deep'))}><b>全部进阶内容</b><span>不看也不影响使用</span></button>
-              <div className="nav-sep" />
-              {DEEP.map(([to, t, d]) => (
-                <button key={to} type="button" role="menuitem" onClick={() => pick(() => nav(to))}><b>{t}</b><span>{d}</span></button>
-              ))}
-            </>
-          )}
-        </div>
-      )}
+      <div className="nav-menu" role="menu">
+        <button type="button" role="menuitem" className="nav-head" onClick={() => pick(t.path)}><b>{t.title} →</b></button>
+        <div className="nav-sep" />
+        {t.items.map((it) => <Item key={it.t} it={it} />)}
+        {t.deep && (
+          <>
+            <div className="nav-sep" />
+            <div className="nav-lbl">ESP32 进阶</div>
+            {t.deep.map((it) => <Item key={it.t} it={it} />)}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -144,19 +107,15 @@ function Header() {
   const nav = useNavigate();
   const scrolled = useScrolled();
   const onHome = loc.pathname === '/';
-  const active = useActiveSection(onHome);
-  const go = (id) => {
-    if (onHome) scrollToSection(id);
-    else nav('/', { state: { scrollTo: id } });
-  };
+  const cur = trackOf(loc.pathname);
   return (
     <header className={`site-header ${scrolled || !onHome ? 'solid' : ''}`}>
-      <button type="button" className="brand" onClick={() => go('top')}>
+      <button type="button" className="brand" onClick={() => (onHome ? window.scrollTo({ top: 0, behavior: 'smooth' }) : nav('/'))}>
         <img src={`${import.meta.env.BASE_URL}chip.svg`} width="22" height="22" alt="" />
-        <span>ESP32 图解</span>
+        <span>chip-tour</span>
       </button>
-      <nav className="site-nav" aria-label="页面目录">
-        {NAV_GROUPS.map((g) => <NavGroup key={g.label} g={g} active={onHome ? active : (g.deep ? 'deep' : '')} go={go} nav={nav} />)}
+      <nav className="site-nav" aria-label="栏目">
+        {TRACKS.map((t) => <NavGroup key={t.id} t={t} active={cur?.id === t.id} nav={nav} />)}
       </nav>
     </header>
   );
@@ -164,32 +123,52 @@ function Header() {
 
 function DeepLayout({ path }) {
   const nav = useNavigate();
-  const title = DEEP.find((d) => d[0] === path)?.[1];
-  useEffect(() => { document.title = `${title} · ESP32 图解`; window.scrollTo(0, 0); }, [title]);
+  const me = ALL_DEEP.find((d) => d.to === path);
+  const track = TRACKS.find((t) => t.id === me.track);
+  const sibs = ALL_DEEP.filter((d) => d.track === me.track);
+  useEffect(() => { document.title = `${me.t} · chip-tour`; window.scrollTo(0, 0); }, [me.t]);
   return (
     <div className="deep-wrap">
       <div className="deep-bar">
-        <button type="button" className="pill" onClick={() => nav('/', { state: { scrollTo: 'deep' } })}>
-          <ArrowLeftOutlined /> 回到首页
+        <button type="button" className="pill" onClick={() => nav(track.id === 'chip' ? '/chip/esp32' : track.path)}>
+          <ArrowLeftOutlined /> {track.id === 'chip' ? 'ESP32' : track.label}
         </button>
         <div className="deep-tabs">
-          {DEEP.map(([to, t]) => <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'on' : '')}>{t}</NavLink>)}
+          {sibs.map((d) => <NavLink key={d.to} to={d.to} className={({ isActive }) => (isActive ? 'on' : '')}>{d.t}</NavLink>)}
         </div>
       </div>
-      <div className="deep-note">进阶内容 · 不看也完全不影响用 ESP32</div>
+      <div className="deep-note">进阶内容 · 不看也完全不影响上手</div>
       {DEEP_EL[path]}
     </div>
   );
+}
+
+function ScrollTop() {
+  const { pathname } = useLocation();
+  const prev = React.useRef(pathname);
+  useEffect(() => {
+    // 在芯片之间切换时保留滚动位置，方便对比同一块内容；其余换页回到顶部
+    const chipSwitch = /^\/chip\/(esp32|stm32|py32)$/.test(pathname) && /^\/chip\/(esp32|stm32|py32)$/.test(prev.current);
+    if (!chipSwitch) window.scrollTo(0, 0);
+    prev.current = pathname;
+  }, [pathname]);
+  return null;
 }
 
 export default function App() {
   return (
     <ConfigProvider theme={themeCfg} locale={zhCN} button={{ autoInsertSpace: false }}>
       <Header />
+      <ScrollTop />
       <Suspense fallback={<div className="page-loading"><Spin /></div>}>
         <Routes>
-          <Route path="/" element={<Landing />} />
-          {DEEP.map(([to]) => <Route key={to} path={to} element={<DeepLayout path={to} />} />)}
+          <Route path="/" element={<HomeHub />} />
+          <Route path="/chip" element={<Navigate to="/chip/esp32" replace />} />
+          <Route path="/chip/compare" element={<ChipCompare />} />
+          <Route path="/chip/:chip" element={<ChipPage />} />
+          {Object.keys(DEEP_EL).map((to) => <Route key={to} path={to} element={<DeepLayout path={to} />} />)}
+          {['circuit', 'pcb', 'debug', 'ai'].map((id) => <Route key={id} path={`/${id}`} element={<TrackPage id={id} />} />)}
+          {Object.entries(REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
