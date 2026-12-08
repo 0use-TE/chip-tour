@@ -265,11 +265,12 @@ export const DS = {
 export const ROLE = {
   vin: ['输入', '#b24a2c'], sw: ['开关', '#0d7d8a'], gnd: ['地', '#6b655c'], fb: ['反馈', '#2c7a4b'],
   en: ['使能', '#b8862b'], bst: ['自举', '#7a4fa0'], cfg: ['配置', '#3f6fb0'], nc: ['空脚', '#a8a196'],
+  io: ['信号', '#2f6f9f'], bus: ['总线', '#9a3412'], out: ['输出', '#2c7a4b'],
 };
-const rc = (r) => ROLE[r][1];
+export const rc = (r) => ROLE[r][1];
 
 /* ---------- 封装俯视图 ---------- */
-function Pkg({ d }) {
+export function Pkg({ d }) {
   const P = d.pins;
   const lead = (x, y, w, h, p) => (
     <g key={`${p[0]}-${p[1]}`}>
@@ -278,7 +279,22 @@ function Pkg({ d }) {
   );
   const items = [];
   let body;
-  if (d.pkg === 'to263') {
+  if (d.pkg === 'sot223') {
+    body = (
+      <>
+        <rect x="104" y="40" width="92" height="30" rx="3" fill="#cfc6b6" stroke={C.ink2} />
+        <T x={150} y={60} fs={11}>散热片</T>
+        <rect x="88" y="66" width="124" height="96" rx="6" fill={C.dark} />
+        <T x={150} y={118} fs={13} c="#f6f1e6" mono>{d.name}</T>
+      </>
+    );
+    P.forEach((p, i) => {
+      const x = 110 + i * 40;
+      items.push(lead(x - 6, 162, 12, 30, p));
+      items.push(<T key={`n${i}`} x={x} y={156} fs={10} c="#f6f1e6" mono>{p[0]}</T>);
+      items.push(<T key={`l${i}`} x={x} y={210} fs={11} c={rc(p[2])} mono style={{ fontWeight: 600 }}>{p[1]}</T>);
+    });
+  } else if (d.pkg === 'to263') {
     body = (
       <>
         <rect x="88" y="34" width="124" height="44" rx="4" fill="#cfc6b6" stroke={C.ink2} />
@@ -325,7 +341,7 @@ function Pkg({ d }) {
     <svg viewBox={`0 0 300 ${d.pkg === 'to263' ? 282 : 250}`} className="ds-pkg" role="img" aria-label={`${d.name} 引脚图`}>
       {body}
       {items}
-      <T x={150} y={d.pkg === 'to263' ? 276 : 246} fs={10.5}>{d.pkg === 'to263' ? '俯视图 · 引脚从左到右 1~5' : '俯视图 · 圆点是 1 脚'}</T>
+      <T x={150} y={d.pkg === 'to263' ? 276 : 246} fs={10.5}>{d.pkg === 'to263' ? '俯视图 · 引脚从左到右 1~5' : d.pkg === 'sot223' ? '俯视图 · 引脚从左到右 1~3' : '俯视图 · 圆点是 1 脚'}</T>
     </svg>
   );
 }

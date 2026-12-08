@@ -554,6 +554,7 @@ function PowerFig() {
 /* ========================================================= */
 export default {
   '/power/ldo-dcdc': {
+    chips: ['AMS1117', 'ME6211'],
     no: 'LDO · DC-DC', kicker: '供电', title: 'LDO 还是 DC-DC：电从哪来、够不够用', Fig: PowerFig,
     one: '芯片要 3.3V，USB 给的是 5V，电池是 3.7V，适配器可能是 12V。中间负责"变压"的，就是稳压电路。它选错了，最常见的后果是板子莫名其妙地重启。',
     points: [
@@ -674,6 +675,7 @@ export default {
     ],
   },
   '/power/battery': {
+    chips: ['TP4056', 'DW01', 'MT3608'],
     no: '电池', kicker: '供电', title: '用锂电池供电：升压、低压差和充电', Fig: BattFig,
     one: '锂电池从满电 4.2V 一路降到 3.0V，电压一直在变。直接接 3.3V 芯片会超压，普通 LDO 又撑不住，得选对稳压方式，再配一颗充电芯片。',
     points: [

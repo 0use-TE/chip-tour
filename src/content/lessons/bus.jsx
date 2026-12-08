@@ -594,6 +594,7 @@ export default {
     ],
   },
   '/bus/rs485': {
+    chips: ['MAX485', 'SP3485'],
     no: 'RS485', kicker: '通信', title: 'RS485：把串口拉到一公里外', Fig: Rs485Fig,
     one: 'RS485 还是串口那一套，只是把"一根线对地"换成了"两根线比大小"（差分）。干扰同时打在两根线上，一相减就没了，所以能拉得很远、挂很多设备。',
     points: [
@@ -634,6 +635,7 @@ export default {
     ],
   },
   '/bus/can': {
+    chips: ['TJA1050', 'SN65HVD230'],
     no: 'CAN', kicker: '通信', title: 'CAN：汽车里几十个控制器怎么不打架', Fig: CanFig,
     one: 'CAN 总线上没有主机，谁都可以发。几个节点同时开口时，按 ID 一位一位地"比嗓门"：发 0 的盖过发 1 的，输的自动让路，赢的数据完好无损。',
     points: [

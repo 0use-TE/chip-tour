@@ -51,9 +51,41 @@ function makeProjectFig(P) {
             </div>
           )}
         </div>
+        {P.bom && <Bom P={P} />}
       </Fig>
     );
   };
+}
+
+/* 物料清单：表格 + 下载 CSV（Excel 能直接打开） */
+function Bom({ P }) {
+  const [open, setOpen] = useState(false);
+  const download = () => {
+    const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+    const csv = [['类别', '型号 / 规格', '数量', '说明'], ...P.bom].map((r) => r.map(esc).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `${P.file}-BOM.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return (
+    <div className="pj-bom">
+      <div className="pj-bom-bar">
+        <b>物料清单（BOM）</b><span>{P.bom.length} 项，按上面的选型整理</span>
+        <button type="button" className="pill small" onClick={() => setOpen(!open)}>{open ? '收起' : '展开看看'}</button>
+        <button type="button" className="pill small dark" onClick={download}>下载 CSV</button>
+      </div>
+      {open && (
+        <div className="bk-wrap">
+          <table className="bk-table pj-bom-table">
+            <thead><tr><th>类别</th><th>型号 / 规格</th><th>数量</th><th>说明</th></tr></thead>
+            <tbody>{P.bom.map((r) => <tr key={r[0] + r[1]}>{r.map((c, i) => <td key={i} className={i === 1 ? 'mono' : ''}>{c}</td>)}</tr>)}</tbody>
+          </table>
+          <p className="pj-bom-note">这是参考清单：芯片外围的电感、电容、电阻按各自数据手册的典型应用取，课程里对应芯片的卡片有写；下单前请按实际板子再核一遍。</p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 /* =========================================================
@@ -61,6 +93,27 @@ function makeProjectFig(P) {
  * ========================================================= */
 const NODE = {
   h: 300,
+  file: 'RS485温湿度采集器',
+  bom: [
+    ['主控', 'STM32F103C8T6（LQFP-48）', 1, '两个以上串口，SWD 下载'],
+    ['主控', '8MHz 晶振 + 2 个负载电容', 1, '负载电容按晶振手册的 CL 算'],
+    ['主控', '0.1µF 去耦电容', '每个电源脚 1 个', '贴着电源脚放'],
+    ['主控', 'NRST：上拉电阻 + 0.1µF；BOOT0 下拉电阻', 1, '最小系统'],
+    ['传感器', 'AHT20', 1, 'I2C，地址 0x38，2.0~5.5V'],
+    ['传感器', '4.7kΩ 电阻', 2, 'I2C 上拉（SDA、SCL 各一个）'],
+    ['通信', 'SP3485 或 MAX3485（3.3V 供电）', 1, 'RE、DE 并在一起接一个 GPIO'],
+    ['通信', '120Ω 电阻 + 2P 排针 + 跳线帽', 1, '终端电阻，只在总线最末端插上'],
+    ['通信', '485 端口保护管', 1, '按 485 口保护器件手册选'],
+    ['电源', 'LMR16006X（SOT-23-6）', 1, '24V → 5V，0.6A，耐压 60V'],
+    ['电源', '22µH 电感、2.2µF/50V、10µF、0.1µF、0.5~1A 肖特基、54.9k + 10k', '1 套', 'LMR16006 手册 9.2 设计示例的外围'],
+    ['电源', 'ME6211C33M5G（SOT23-5）+ 2 个 1µF', 1, '5V → 3.3V'],
+    ['保护', 'SS34', 1, '输入防反接，压降 0.5V 以内'],
+    ['保护', 'TVS 二极管', 1, '反向截止电压略高于 24V'],
+    ['接口', '4 位拨码开关', 1, '设 Modbus 地址，GPIO 内部上拉'],
+    ['接口', 'LED + 限流电阻', 1, '运行指示'],
+    ['接口', '2P 接线端子', 2, '24V 输入、485 的 A/B'],
+    ['接口', '4P 排针', 1, 'SWD：3.3V、SWDIO、SWCLK、GND'],
+  ],
   blocks: [
     { id: 'in', x: 20, y: 30, w: 110, h: 54, label: '24V 端子' },
     { id: 'prot', x: 160, y: 30, w: 140, h: 54, label: '防反接 + TVS', sub: '保护' },
@@ -121,6 +174,23 @@ const NODE = {
  * 项目 2：电池小车
  * ========================================================= */
 const CAR = {
+  file: '避障小车',
+  bom: [
+    ['主控', 'ESP32 模组（如 ESP32-WROOM-32）', 1, '自带蓝牙、Wi-Fi'],
+    ['电机', 'N20 减速电机（6V 左右）', 2, '差速转向'],
+    ['驱动', 'DRV8833', 1, '电机电压 2.7~10.8V，每路 1.5A RMS'],
+    ['驱动', '0.1µF 电容', 2, '并在每个电机两端，降干扰'],
+    ['驱动', '几百 µF 电解电容', 2, '电机驱动和舵机电源旁各一个'],
+    ['电池', '18650 锂电池', 2, '串联，满电 8.4V'],
+    ['电池', '2S 锂电保护板', 1, '过充、过放、短路保护'],
+    ['电源', '3A 级降压芯片（如 TPS5430）+ 手册典型外围', 1, '8.4V → 5V，给舵机'],
+    ['电源', 'AMS1117-3.3 + 22µF 输出电容', 1, '5V → 3.3V 给 ESP32'],
+    ['电源', '拨动开关 + 保险丝', 1, '总开关后面加保险丝'],
+    ['传感器', 'VL53L0X 模块', 1, 'I2C，地址 0x29，最远约 2 米'],
+    ['执行', '9g 舵机', 1, '50Hz PWM，转动测距头'],
+    ['电量', '100kΩ + 47kΩ 电阻', 1, '分压：8.4V × 47/147 ≈ 2.7V，接 ADC1 的引脚'],
+    ['接口', '带锁端子（XH / PH 一类）', '若干', '电机、电池、舵机，防止颠掉'],
+  ],
   h: 300,
   blocks: [
     { id: 'bat', x: 20, y: 30, w: 150, h: 54, label: '2 节 18650', sub: '7.4V · 带保护板' },

@@ -6,6 +6,7 @@ import Quiz from '../landing/Quiz.jsx';
 import { annotate } from './Term.jsx';
 import { markSeen, saveQuiz } from '../lib/progress.js';
 import { LESSONS } from '../content/lessons/index.js';
+import { ChipShelf } from '../content/lessons/chips.jsx';
 import '../landing/landing.css';
 import './lessons.css';
 
@@ -45,6 +46,13 @@ export default function Lesson({ path, data, vsName }) {
               <tbody>{L.diff.map(([k, a, b]) => <tr key={k}><th>{k}</th><td>{a}</td><td><b>{b}</b></td></tr>)}</tbody>
             </table>
           </div>
+        </section>
+      )}
+
+      {L.chips && (
+        <section className="ls-sec">
+          <h2>常用芯片：引脚和接法</h2>
+          <ChipShelf key={path} ids={L.chips} />
         </section>
       )}
 

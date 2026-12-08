@@ -323,7 +323,7 @@ function SleepFig() {
   const [ldo, setLdo] = useState('me');
   const J = job === 'wifi' ? { i: 120, t: 3, n: '连 Wi-Fi 上报' } : { i: 20, t: 0.1, n: '读一次传感器' };
   const Is = { run: 20, light: 0.8, deep: 0.01 }[mode];
-  const Iq = ldo === 'ams' ? 5 : 0.04;
+  const Iq = ldo === 'ams' ? 5 : 0.03;
   const avg = (J.i * J.t + Is * Math.max(0, period - J.t)) / period + Iq;
   const hours = 2000 / avg;
   const life = hours > 48 ? `${(hours / 24).toFixed(hours / 24 > 30 ? 0 : 1)} 天` : `${hours.toFixed(1)} 小时`;
@@ -333,7 +333,7 @@ function SleepFig() {
         <Seg label="平时" value={mode} onChange={setMode} options={[['run', '一直运行'], ['light', '浅睡眠'], ['deep', '深度睡眠']]} />
         <Seg label="醒来干什么" value={job} onChange={setJob} options={[['wifi', '连 Wi-Fi 上报'], ['read', '只读传感器']]} />
         <Range label="多久醒一次" value={period} onChange={setPeriod} min={5} max={600} step={5} fmt={(v) => (v >= 60 ? `${(v / 60).toFixed(v % 60 ? 1 : 0)} 分钟` : `${v} 秒`)} />
-        <Seg label="稳压芯片" value={ldo} onChange={setLdo} options={[['me', 'ME6211（静态约 40µA）'], ['ams', 'AMS1117（静态约 5mA）']]} />
+        <Seg label="稳压芯片" value={ldo} onChange={setLdo} options={[['me', 'ME6211（静态约 30µA）'], ['ams', 'AMS1117（静态约 5mA）']]} />
       </>}
       caption={<>平均电流约 <b>{avg < 1 ? `${(avg * 1000).toFixed(0)}µA` : `${avg.toFixed(2)}mA`}</b>，一节 2000mAh 电池大约能用 <b>{life}</b>。
         {ldo === 'ams' && mode === 'deep' ? <span className="bad">芯片睡得再深，AMS1117 自己就要吃 5mA，电池时间全被它浪费了。</span> : mode === 'run' ? '一直开着是最费电的，大部分时间其实在空等。' : '电池项目的秘诀：大部分时间睡觉，醒来快速干完活再睡。'}
