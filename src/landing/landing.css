@@ -41,11 +41,8 @@
 .hero-toolbar button { border: 0; background: none; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; color: var(--ink-2); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .hero-toolbar button:hover { background: rgba(29,27,22,.06); color: var(--ink); }
 .hero-toolbar button.on { background: var(--accent); color: #fff; font-weight: 600; }
-.hero-toolbar button.on.bad { background: var(--bad); }
-.hero-toolbar button.on.ok { background: var(--ok); }
-.hero-toolbar button.on .dot { background: #fff; }
-.hero-toolbar .sep { width: 1px; height: 20px; background: var(--rule); margin: 0 6px; flex: none; }
-.hero-toolbar .lbl { font: 12px var(--mono); color: var(--ink-3); padding: 0 4px 0 6px; }
+.hero-toolbar .dot + .dot { margin-left: -4px; }
+.hero-toolbar button.on .dot { box-shadow: 0 0 0 1.5px #fff; }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .dot.bad { background: var(--bad); } .dot.ok { background: var(--ok); }
 @media (max-width: 900px) {

@@ -21,8 +21,7 @@ export default function Hero({ hostRef, sceneRef, selected, setSelected }) {
   const [failed, setFailed] = useState(false);
   const [hover, setHover] = useState(null);
   const [shield, setShield] = useState(false);
-  const [signals, setSignals] = useState(false);
-  const [pins, setPins] = useState('none');
+  const [pins, setPins] = useState(false);
 
   useEffect(() => {
     let s;
@@ -49,8 +48,7 @@ export default function Hero({ hostRef, sceneRef, selected, setSelected }) {
 
   const S = () => sceneRef.current;
   const toggleShield = () => { const v = !shield; setShield(v); S()?.setShield(v); S()?.stopRotate(); };
-  const toggleSignals = () => { const v = !signals; setSignals(v); S()?.setSignals(v); S()?.stopRotate(); };
-  const pickPins = (f) => { const v = pins === f ? 'none' : f; setPins(v); S()?.setPinFilter(v); };
+  const togglePins = () => { const v = !pins; setPins(v); S()?.setPinFilter(v ? 'both' : 'none'); };
   const sel = selected && NAME[selected];
 
   let tip = null;
@@ -80,7 +78,7 @@ export default function Hero({ hostRef, sceneRef, selected, setSelected }) {
         <p className="hero-foot">
           {failed
             ? '你的浏览器没有开启 WebGL，3D 模型显示不了。下面的内容不受影响。'
-            : '拖动旋转、滚轮缩放。点任意零件，看看它是干什么的。'}
+            : '拖动旋转，按住 Ctrl 滚轮缩放。点任意零件，看看它是干什么的。'}
         </p>
       </div>
 
@@ -96,14 +94,10 @@ export default function Hero({ hostRef, sceneRef, selected, setSelected }) {
       {!failed && (
         <div className="hero-toolbar frost" role="toolbar" aria-label="3D 模型操作">
           <button type="button" className={shield ? 'on' : ''} onClick={toggleShield}>打开铁壳</button>
-          <button type="button" className={signals ? 'on' : ''} onClick={toggleSignals}>上传信号线</button>
-          <span className="sep" />
-          <span className="lbl">引脚</span>
-          <button type="button" className={pins === 'avoid' ? 'on bad' : ''} onClick={() => pickPins('avoid')}><i className="dot bad" />别乱用</button>
-          <button type="button" className={pins === 'safe' ? 'on ok' : ''} onClick={() => pickPins('safe')}><i className="dot ok" />放心用</button>
-          <span className="sep" />
-          <button type="button" onClick={() => S()?.flip()}>翻面</button>
-          <button type="button" onClick={() => { S()?.resetView(); }}>复位视角</button>
+          <button type="button" className={pins ? 'on' : ''} onClick={togglePins}>
+            <i className="dot ok" /><i className="dot bad" />标出引脚
+          </button>
+          <button type="button" onClick={() => { S()?.resetView(); }}>复位</button>
         </div>
       )}
     </section>

@@ -219,3 +219,11 @@ button { font-family: inherit; }
 .tt th { font-size: 12px; color: var(--ink-3); font-weight: 600; }
 .tt tr.cur td { background: color-mix(in srgb, var(--blue) 9%, transparent); }
 
+
+/* 滚动条：细、圆角、和纸色背景融在一起 */
+html { scrollbar-color: rgba(29,27,22,.28) transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(29,27,22,.22); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(13,125,138,.55); }
+::-webkit-scrollbar-corner { background: transparent; }

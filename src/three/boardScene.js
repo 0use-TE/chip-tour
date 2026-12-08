@@ -133,6 +133,12 @@ export function createBoardScene(host, { onSelect, onHover, viewShift = 0, autoR
   controls.maxDistance = 180;
   controls.autoRotate = autoRotate;
   controls.autoRotateSpeed = 0.55;
+  // 滚轮默认留给页面滚动；按住 Ctrl / ⌘ 再滚才缩放模型
+  controls.enableZoom = false;
+  const onWheelGate = (e) => { controls.enableZoom = e.ctrlKey || e.metaKey; };
+  host.addEventListener('wheel', onWheelGate, { capture: true, passive: true });
+  // 触屏上竖着滑动交给页面滚动，横着拖才转模型
+  renderer.domElement.style.touchAction = 'pan-y';
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8090a0, 0.7));
   const key = new THREE.DirectionalLight(0xffffff, 2.0);
@@ -354,11 +360,15 @@ export function createBoardScene(host, { onSelect, onHover, viewShift = 0, autoR
   function refresh() {
     for (const id of Object.keys(groups)) setEmissive(id, ZERO);
     const f = PIN_FILTERS.find((x) => x.id === pinFilter);
+    const colorOf = (tags) => {
+      if (pinFilter === 'both') return tags.includes('avoid') ? '#b24a2c' : tags.includes('safe') ? '#2c7a4b' : null;
+      return f?.color && tags.includes(pinFilter) ? f.color : null;
+    };
     for (const pm of pinMeshes) {
-      const hit = f?.color && (pm.p.tags || []).includes(pinFilter);
-      pm.mat.color.set(hit ? f.color : '#d6ad5a');
-      pm.mat.metalness = hit ? 0.1 : 1;
-      pm.mat.emissive.set(hit ? f.color : '#000000').multiplyScalar(hit ? 0.55 : 1);
+      const c = colorOf(pm.p.tags || []);
+      pm.mat.color.set(c || '#d6ad5a');
+      pm.mat.metalness = c ? 0.1 : 1;
+      pm.mat.emissive.set(c || '#000000').multiplyScalar(c ? 0.55 : 1);
     }
     if (hovered && hovered !== selected) setEmissive(hovered, HL_HOVER);
     if (selected) setEmissive(selected, HL_SEL);
@@ -477,6 +487,7 @@ export function createBoardScene(host, { onSelect, onHover, viewShift = 0, autoR
     },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
+      host.removeEventListener('wheel', onWheelGate, { capture: true });
       el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('pointerup', onUp); el.removeEventListener('pointerleave', onLeave);
       scene.traverse((o) => {
