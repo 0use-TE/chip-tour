@@ -3,7 +3,8 @@ import { Routes, Route, useLocation, useNavigate, Navigate, NavLink } from 'reac
 import { ConfigProvider, Spin } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { ArrowLeftOutlined, DownOutlined } from '@ant-design/icons';
-import { TRACKS, ALL_DEEP, REDIRECTS, trackOf } from './content/tracks.js';
+import './landing/landing.css';
+import { TRACKS, ALL_DEEP, ADV_CHIPS, REDIRECTS, trackOf } from './content/tracks.js';
 
 const HomeHub = lazy(() => import('./pages/HomeHub.jsx'));
 const ChipPage = lazy(() => import('./pages/ChipPage.jsx'));
@@ -16,6 +17,8 @@ const Chain = lazy(() => import('./pages/Chain.jsx'));
 const Strapping = lazy(() => import('./pages/Strapping.jsx'));
 const Protocol = lazy(() => import('./pages/Protocol.jsx'));
 const Jtag = lazy(() => import('./pages/Jtag.jsx'));
+const Lesson = lazy(() => import('./lessons/Lesson.jsx'));
+const AdvPage = lazy(() => import('./pages/AdvPage.jsx'));
 
 const DEEP_EL = {
   '/chip/esp32/arch': <Arch />, '/chip/esp32/boot': <Boot />, '/chip/esp32/strapping': <Strapping />,
@@ -93,7 +96,7 @@ function NavGroup({ t, active, nav }) {
         {t.deep && (
           <>
             <div className="nav-sep" />
-            <div className="nav-lbl">ESP32 进阶</div>
+            <div className="nav-lbl">进阶 · 三颗芯片都有</div>
             {t.deep.map((it) => <Item key={it.t} it={it} />)}
           </>
         )}
@@ -125,20 +128,29 @@ function DeepLayout({ path }) {
   const nav = useNavigate();
   const me = ALL_DEEP.find((d) => d.to === path);
   const track = TRACKS.find((t) => t.id === me.track);
-  const sibs = ALL_DEEP.filter((d) => d.track === me.track);
-  useEffect(() => { document.title = `${me.t} · chip-tour`; window.scrollTo(0, 0); }, [me.t]);
+  const isChip = me.track === 'chip';
+  const sibs = ALL_DEEP.filter((d) => d.track === me.track && (!isChip || d.chip === me.chip));
+  const chipName = isChip && ADV_CHIPS.find(([c]) => c === me.chip)[1];
+  useEffect(() => { document.title = `${isChip ? `${chipName} ` : ''}${me.t} · chip-tour`; }, [me.t, chipName, isChip]);
+  let body = DEEP_EL[path];
+  if (!body) body = isChip ? <AdvPage chip={me.chip} slug={me.slug} /> : <Lesson path={path} />;
   return (
     <div className="deep-wrap">
       <div className="deep-bar">
-        <button type="button" className="pill" onClick={() => nav(track.id === 'chip' ? '/chip/esp32' : track.path)}>
-          <ArrowLeftOutlined /> {track.id === 'chip' ? 'ESP32' : track.label}
+        <button type="button" className="pill" onClick={() => nav(isChip ? `/chip/${me.chip}` : track.path)}>
+          <ArrowLeftOutlined /> {isChip ? chipName : track.label}
         </button>
+        {isChip && (
+          <div className="chip-switch">
+            {ADV_CHIPS.map(([c, n]) => <button key={c} type="button" className={c === me.chip ? 'on' : ''} onClick={() => nav(`/chip/${c}/${me.slug}`)}>{n}</button>)}
+          </div>
+        )}
         <div className="deep-tabs">
           {sibs.map((d) => <NavLink key={d.to} to={d.to} className={({ isActive }) => (isActive ? 'on' : '')}>{d.t}</NavLink>)}
         </div>
       </div>
-      <div className="deep-note">进阶内容 · 不看也完全不影响上手</div>
-      {DEEP_EL[path]}
+      {DEEP_EL[path] ? <div className="deep-note">进阶内容 · 不看也完全不影响上手</div> : null}
+      {body}
     </div>
   );
 }
@@ -166,7 +178,7 @@ export default function App() {
           <Route path="/chip" element={<Navigate to="/chip/esp32" replace />} />
           <Route path="/chip/compare" element={<ChipCompare />} />
           <Route path="/chip/:chip" element={<ChipPage />} />
-          {Object.keys(DEEP_EL).map((to) => <Route key={to} path={to} element={<DeepLayout path={to} />} />)}
+          {ALL_DEEP.map(({ to }) => <Route key={to} path={to} element={<DeepLayout path={to} />} />)}
           {['circuit', 'pcb', 'debug', 'ai'].map((id) => <Route key={id} path={`/${id}`} element={<TrackPage id={id} />} />)}
           {Object.entries(REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />

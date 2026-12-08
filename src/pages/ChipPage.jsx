@@ -70,7 +70,7 @@ export default function ChipPage() {
   const copyPrompt = async () => {
     try { await navigator.clipboard.writeText(chip.ai.prompt); message.success('已复制'); } catch { message.info('请手动选中复制'); }
   };
-  const deep = id === 'esp32' ? TRACKS[0].deep : [];
+  const deep = TRACKS[0].deep.map((d) => ({ ...d, to: `/chip/${id}/${d.slug}` }));
 
   return (
     <main className="landing chip-page">
@@ -189,8 +189,8 @@ export default function ChipPage() {
           <Quiz items={chip.quiz} />
         </Section>
 
-        <Section id="more" no="10" kicker="接下来" tone="alt" title={deep.length ? '想刨根问底？' : '接下来看什么'}
-          lede={deep.length ? '下面是更专业的内容：电路、协议、时序。不看完全不影响你用 ESP32，好奇的时候再来。' : '这颗芯片的进阶内容还在准备。可以先看看另外两颗，或者去了解板子上的外围电路。'}>
+        <Section id="more" no="10" kicker="接下来" tone="alt" title="想刨根问底？"
+          lede={`下面是更专业的内容：芯片内部结构、启动过程、启动引脚。不看完全不影响你用 ${chip.name}，好奇的时候再来。每一页都能切换芯片对比。`}>
           <div className="deep-grid">
             {deep.map((d, i) => (
               <button key={d.to} type="button" className="deep-card" onClick={() => nav(d.to)}>

@@ -40,12 +40,12 @@ export default function TrackPage({ id }) {
         {id === 'pcb' && (
           <div className="pcb-flow frost">
             {PCB_FLOW.map((s, i) => <div key={s} className="pf-step"><span>{i + 1}</span>{s}</div>)}
-            <p className="muted">这一栏正在准备：每一步都会有一张能点、能动的图。</p>
+            <p className="muted">第一次画板子？先看 <button type="button" className="text-link" onClick={() => nav('/pcb/flow')}>从原理图到实物</button>，一张图走完全程。</p>
           </div>
         )}
         {id === 'circuit' && (
           <div className="placeholder-note frost">
-            <b>正在准备</b>：电源、晶振、驱动电路……每一种都会配一张能动的电路图。现在可以先看下面两篇，它们讲的是 ESP32 板子上的自动下载电路。
+            芯片自己什么都干不了。<b>供电、复位、时钟、驱动、保护</b>这一圈小电路，决定了板子稳不稳。每一篇都有一张能拨、能点的电路图，建议从<button type="button" className="text-link" onClick={() => nav('/circuit/power')}>电源电路</button>开始。
           </div>
         )}
         {id === 'debug' && (
@@ -66,7 +66,7 @@ export default function TrackPage({ id }) {
           </>
         )}
       </Section>
-      <Section id="topics" tone="alt" kicker={t.label} title={id === 'pcb' ? '计划中的内容' : '这一栏的内容'}>
+      <Section id="topics" tone="alt" kicker={t.label} title="这一栏的内容">
         <Topics items={topics} nav={nav} />
       </Section>
     </main>
