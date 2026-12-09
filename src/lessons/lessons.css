@@ -132,6 +132,7 @@
   .lfig-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .lfig-body > svg { min-width: 660px; }
   .lfig-body::after { content: '← 左右滑动查看完整图 →'; display: block; text-align: center; font-size: 11.5px; color: var(--ink-3); padding-top: 4px; position: sticky; left: 0; }
+  .lfig-body:not(:has(> svg))::after { content: none; } /* 不是 SVG 的插图（列表、模拟器）本来就会自动换行，不用提示滑动 */
   .pj-rows { grid-template-columns: 1fr; }
 }
 
@@ -192,3 +193,94 @@
   .ds-wide { display: none; }
   .ds-wlist { display: block; }
 }
+
+/* ================= 分区和 OTA（三颗芯片对比页） ================= */
+.ota-page { display: flex; flex-direction: column; gap: 40px; }
+.ota-block h3 { font: 500 24px var(--serif); margin: 0 0 6px; display: flex; align-items: baseline; gap: 10px; }
+.ota-block h3 span { font: 600 13px var(--mono); color: var(--accent); }
+.ota-block-d { margin: 0 0 14px; color: var(--ink-2); font-size: 15px; line-height: 1.7; max-width: 820px; }
+.ota-legend { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-3); }
+.ota-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ota-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.act:disabled { opacity: .35; cursor: default; }
+.act.bad { background: var(--bad); }
+
+/* 启动流程：三条并排的泳道 */
+.ota-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 6px 0; }
+.ota-lane { border-radius: 14px; border: 1px solid var(--rule-soft); background: var(--paper-hi); padding: 12px; }
+.ota-lane.me { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.ota-lane-h { font: 500 20px var(--serif); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
+.ota-lane-h span { font: 12px var(--sans); color: var(--ink-3); }
+.ota-step { display: flex; gap: 10px; align-items: flex-start; padding: 7px 6px; border-radius: 10px; transition: opacity .2s, background .2s; }
+.ota-step i { flex: none; width: 22px; height: 22px; border-radius: 50%; color: #fff; font: 600 12px/22px var(--mono); text-align: center; font-style: normal; }
+.ota-step b { display: block; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.ota-step .who { font-size: 11.5px; font-weight: 600; }
+.ota-step p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.ota-step.todo { opacity: .32; }
+.ota-step.done { opacity: .75; }
+.ota-step.cur { background: var(--accent-soft); }
+.ota-lane-end { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-size: 13px; font-weight: 600; }
+@media (max-width: 800px) { .ota-lanes { grid-template-columns: 1fr; } }
+
+/* Flash 布局：三根竖条 */
+.ota-maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 6px 0; }
+.ota-map { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid transparent; }
+.ota-map.me { border-color: var(--accent); background: var(--accent-soft); }
+.ota-map-h { font-size: 14px; font-weight: 600; }
+.ota-bar { display: flex; flex-direction: column; height: 440px; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--ink); }
+.ota-seg { flex-basis: 0; min-height: 26px; border: 0; border-bottom: 1px solid rgba(255,255,255,.55); background: var(--c); color: #fff; text-align: left; padding: 4px 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.ota-seg:last-child { border-bottom: 0; }
+.ota-seg.k-free { color: var(--ink); }
+.ota-seg .a { font: 11px var(--mono); opacity: .85; min-width: 74px; }
+.ota-seg b { font-size: 13px; font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ota-seg .z { font: 11px var(--mono); opacity: .85; }
+.ota-seg.fixed { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.16) 0 6px, transparent 6px 12px); }
+.ota-seg:hover { filter: brightness(1.08); }
+.ota-seg.on { box-shadow: inset 0 0 0 3px #1d1b16; }
+.ota-where { font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.ota-mdet { display: none; }
+@media (max-width: 900px) { .ota-mdet { display: block; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 13.5px; line-height: 1.65; } .ota-mdet b { color: var(--accent); } .ota-maps { grid-template-columns: 1fr; } .ota-bar { height: auto; } .ota-seg { min-height: 34px; flex-grow: 0 !important; } }
+
+/* OTA 模拟器 */
+.ota-sim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; padding: 6px 0; }
+.ota-sim-h { font-size: 12.5px; color: var(--ink-3); margin-bottom: 6px; }
+.ota-flash { display: flex; flex-direction: column; gap: 6px; }
+.ota-rg { border-radius: 10px; border: 1px solid var(--rule); background: var(--paper-hi); border-left: 6px solid var(--c, var(--rule)); padding: 7px 10px; transition: box-shadow .2s; }
+.ota-rg.boot { --c: #c06a17; } .ota-rg.table { --c: #7a4fb3; } .ota-rg.data { --c: #2f6fb5; } .ota-rg.app { --c: #2c7a4b; } .ota-rg.stage { --c: #8a7a3a; }
+.ota-rg.run { box-shadow: 0 0 0 2px var(--accent); }
+.ota-rg-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+.ota-rg-h .a { font: 11.5px var(--mono); color: var(--ink-3); }
+.ota-rg-h .who { font-size: 11.5px; color: var(--ink-3); }
+.ota-rg-h .runtag { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--accent); }
+.ota-rg-b:empty { display: none; }
+.ota-rg-b { margin-top: 5px; font-size: 13px; }
+.ota-fw { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--ok); color: #fff; font: 600 12.5px var(--mono); }
+.ota-fw.none { background: var(--paper-lo); color: var(--ink-3); font-family: var(--sans); font-weight: 400; }
+.ota-fw.half { background: repeating-linear-gradient(90deg, var(--k-ctl) 0 50%, var(--paper-lo) 50% 100%); color: var(--ink); }
+.ota-fw.bad { background: var(--bad); text-decoration: line-through; }
+.ota-flag { font-size: 12.5px; color: var(--ink-3); }
+.ota-flag.on { color: #fff; background: #2f6fb5; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+.ota-recs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ota-rec { border-radius: 8px; border: 1px dashed var(--rule); padding: 5px 8px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+.ota-rec span { color: var(--ink-3); font-size: 11px; }
+.ota-rec b { font: 600 12px var(--mono); }
+.ota-rec em { font-style: normal; font-size: 11.5px; font-weight: 600; }
+.ota-rec.cur { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.ota-rec.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.st-VALID { color: var(--ok); } .st-NEW { color: #2f6fb5; } .st-PENDING_VERIFY { color: var(--k-ctl); } .st-ABORTED { color: var(--bad); }
+.ota-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ota-phase { padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 14px; background: var(--ok-soft); color: var(--ok); }
+.ota-phase.ph-off, .ota-phase.ph-loop, .ota-phase.ph-stuck { background: var(--bad-soft); color: var(--bad); }
+.ota-phase.ph-pending, .ota-phase.ph-trial, .ota-phase.ph-copy, .ota-phase.ph-bl { background: rgba(217,130,43,.14); color: #a35d16; }
+.ota-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ota-log { border-radius: 12px; background: #1d1b16; color: #ece5d6; font-size: 12.5px; line-height: 1.6; padding: 10px 12px; height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.ota-log .ln span { display: inline-block; min-width: 92px; font-size: 11px; font-weight: 700; margin-right: 6px; filter: brightness(1.6); }
+.ota-log .ln.bad { color: #ffb59c; }
+.ota-log .ln.ok { color: #a6e3b8; }
+.ota-log hr { border: 0; border-top: 1px dashed rgba(255,255,255,.15); margin: 4px 0; width: 100%; }
+@media (max-width: 800px) { .ota-sim { grid-template-columns: 1fr; } .ota-log { height: 240px; } .ota-log .ln span { min-width: 0; display: block; } }
+
+/* 对照表：高亮当前芯片 */
+.ota-cmp th.me, .ota-cmp td.me { background: var(--accent-soft); }
+.ota-cmp thead th { font: 500 20px var(--serif); }
+.ota-cmp td { font-size: 14px; line-height: 1.55; }

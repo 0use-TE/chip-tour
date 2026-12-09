@@ -16,6 +16,7 @@ export const TRACKS = [
       { slug: 'arch', to: '/chip/esp32/arch', t: '系统架构图', d: '芯片里面都有什么，怎么连在一起' },
       { slug: 'boot', to: '/chip/esp32/boot', t: '启动流程', d: '复位以后，第一条指令从哪来' },
       { slug: 'strapping', to: '/chip/esp32/strapping', t: '启动引脚', d: '哪些引脚决定了启动方式' },
+      { slug: 'ota', to: '/chip/esp32/ota', t: '分区和 OTA', d: '程序放哪、远程升级时谁选版本' },
     ],
   },
   {

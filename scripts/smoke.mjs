@@ -40,6 +40,23 @@ try {
     if (L.Fig) render(path, React.createElement(L.Fig));
   }
 
+  // 1b. 芯片进阶页"分区和 OTA"：三颗芯片各渲染一遍；模拟器的每种方案随机点 300 下，不能出错、不能卡在没按钮的状态
+  const { otaLesson, SCHEMES } = await load('/src/content/ota.jsx');
+  for (const c of ['esp32', 'stm32', 'py32']) {
+    const L = otaLesson(c);
+    L.quiz.forEach((q, i) => { if (!(q.ok >= 0 && q.ok < q.a.length)) fail(`OTA 页第 ${i + 1} 题的正确答案下标超出范围`); });
+    render(`/chip/${c}/ota`, React.createElement(L.Fig));
+  }
+  for (const [k, S] of Object.entries(SCHEMES)) {
+    let s = S.init();
+    for (let i = 0; i < 300; i++) {
+      const acts = S.actions(s);
+      if (!acts) { fail(`OTA 模拟器 ${k} 进入了未知状态 ${s.phase}`); break; }
+      if (!acts.length) { s = S.init(); continue; }
+      try { s = S.act(s, acts[Math.floor(Math.random() * acts.length)][0], []); } catch (e) { fail(`OTA 模拟器 ${k} 出错：${e.message}`); break; }
+    }
+  }
+
   // 2. 芯片卡片
   for (const b of BUCKS) {
     if (!DS[b.n]) fail(`降压芯片 ${b.n} 没有引脚卡片`);
