@@ -7,6 +7,13 @@ import pcb from './pcb.jsx';
 import debug from './debug.jsx';
 import ai from './ai.jsx';
 import project from './project.jsx';
+import { EXTRA } from './extra.jsx';
 
 // 所有课程：路径 → 内容。顺序就是"上一篇 / 下一篇"的顺序。
-export const LESSONS = { ...mcu, ...circuit, ...power, ...bus, ...parts, ...pcb, ...debug, ...ai, ...project };
+const BASE = { ...mcu, ...circuit, ...power, ...bus, ...parts, ...pcb, ...debug, ...ai, ...project };
+// 补充课程按 after 插到指定课程后面
+export const LESSONS = {};
+for (const [k, v] of Object.entries(BASE)) {
+  LESSONS[k] = v;
+  EXTRA.filter((e) => e.after === k).forEach(({ after, path, ...rest }) => { LESSONS[path] = rest; });
+}

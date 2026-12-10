@@ -25,6 +25,7 @@ export const TRACKS = [
     lede: 'GPIO、中断、定时器、ADC、DMA、低功耗……这些是 AI 写初始化代码时要配置的东西，配得对不对，你得看得懂。',
     items: [
       { to: '/mcu/gpio', t: 'GPIO 模式', d: '推挽、开漏、上拉、下拉、浮空' },
+      { to: '/mcu/periph-inside', t: '外设底层', d: 'STM32 和 ESP32 怎么把外设接到引脚上' },
       { to: '/mcu/interrupt', t: '中断', d: '和轮询比，为什么不会漏' },
       { to: '/mcu/timer-pwm', t: '定时器和 PWM', d: 'PSC、ARR、CCR 怎么算' },
       { to: '/mcu/adc', t: 'ADC', d: '电压变数字，高电压要分压' },
@@ -40,7 +41,9 @@ export const TRACKS = [
       { to: '/circuit/autoreset', t: '自动下载电路', d: '两个三极管怎么"按键"，带波形仿真' },
       { to: '/circuit/chain', t: 'DTR 信号链', d: '一行代码怎么变成引脚上的电平' },
       { to: '/circuit/reset-xtal', t: '复位和晶振', d: '芯片的"开关"和"节拍器"' },
+      { to: '/circuit/crystal', t: '晶振电容', d: '负载电容怎么算，什么时候不用画' },
       { to: '/circuit/led-button', t: 'LED 和按键', d: '限流电阻、上拉下拉、消抖' },
+      { to: '/circuit/debounce', t: '按键消抖', d: 'RC 滤波和施密特触发' },
       { to: '/circuit/level-shift', t: '电平转换', d: '3.3V 和 5V 怎么安全地连在一起' },
       { to: '/circuit/mos-driver', t: '驱动大电流', d: '用 MOS 管控制电机、继电器、灯带' },
       { to: '/circuit/i2c-pullup', t: 'I2C 上拉', d: '为什么两根线要各接一个电阻' },
@@ -53,6 +56,7 @@ export const TRACKS = [
     lede: '画板子主要就两件事：供电和信号。这一栏讲电：先搞懂稳压和降压的原理，再选芯片、配外围、画板子，最后把它们组合成一整套供电方案。',
     items: [
       { to: '/power/ldo-dcdc', t: 'LDO 还是 DC-DC', d: '压差、电流和发热' },
+      { to: '/power/caps', t: '输入输出电容', d: '为什么要、取多大' },
       { to: '/power/buck', t: '降压原理', d: '开关 + 电感，占空比和纹波' },
       { to: '/power/buck-parts', t: '外围元件', d: '反馈电阻、电感、电容怎么定' },
       { to: '/power/buck-ic', t: '降压芯片怎么选', d: '24V、12V、5V 输入常用型号' },
@@ -75,6 +79,7 @@ export const TRACKS = [
       { to: '/bus/can', t: 'CAN', d: '多主机和 ID 仲裁' },
       { to: '/bus/wireless', t: '无线', d: 'Wi-Fi、蓝牙、LoRa、4G 怎么选' },
       { to: '/bus/usb', t: 'USB 和 Type-C', d: 'CC 电阻、USB 转串口' },
+      { to: '/bus/ethernet', t: '以太网和 PHY', d: 'MAC、PHY、变压器怎么连' },
     ],
   },
   {
@@ -101,6 +106,7 @@ export const TRACKS = [
       { to: '/pcb/layout', t: '布局', d: '元件摆在哪，决定了一半的成败' },
       { to: '/pcb/routing', t: '走线和铺地', d: '线多宽、怎么拐、地怎么铺' },
       { to: '/pcb/decoupling', t: '去耦电容', d: '为什么每个芯片旁边都有小电容' },
+      { to: '/pcb/high-speed', t: '高速信号', d: '传输线、阻抗、回流和差分' },
       { to: '/pcb/antenna', t: '天线净空', d: 'Wi-Fi 模组下面为什么不能铺铜' },
       { to: '/pcb/fab-solder', t: '打样和焊接', d: '出 Gerber、下单、上锡' },
     ],

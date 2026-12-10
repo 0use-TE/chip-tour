@@ -1,0 +1,41 @@
+{
+  "name": "chip-tour-circuits",
+  "private": true,
+  "type": "module",
+  "description": "用 tscircuit 写课程里的原理图和 PCB，渲染成静态 SVG（独立于网站本身的依赖）。@tscircuit/core 会用到一些没声明的包，这里一并列出",
+  "dependencies": {
+    "@tscircuit/cableprinter": "^0.0.6",
+    "@tscircuit/capacity-autorouter": "^0.0.1172",
+    "@tscircuit/checks": "^0.0.286",
+    "@tscircuit/circuit-json-util": "^0.0.137",
+    "@tscircuit/copper-pour-solver": "^0.0.75",
+    "@tscircuit/core": "^0.0.2514",
+    "@tscircuit/create-fdm-enclosure": "^0.0.7",
+    "@tscircuit/footprinter": "^0.0.452",
+    "@tscircuit/infer-cable-insertion-point": "^0.0.5",
+    "@tscircuit/infgrid-ijump-astar": "^0.0.35",
+    "@tscircuit/manifold-2d": "^0.0.8",
+    "@tscircuit/matchpack": "^0.0.100",
+    "@tscircuit/math-utils": "^0.0.39",
+    "@tscircuit/miniflex": "^0.0.4",
+    "@tscircuit/modelprinter": "^0.0.37",
+    "@tscircuit/props": "^0.0.751",
+    "@tscircuit/schematic-match-adapt": "^0.0.22",
+    "@tscircuit/soup-util": "^0.0.41",
+    "bpc-graph": "^0.0.67",
+    "circuit-json": "^0.0.567",
+    "circuit-json-to-bpc": "^0.0.14",
+    "circuit-json-to-connectivity-map": "^0.0.38",
+    "circuit-json-to-gltf": "^0.0.169",
+    "circuit-json-to-spice": "^0.0.53",
+    "circuit-to-svg": "^0.0.477",
+    "minicssgrid": "^0.0.9",
+    "react": "^19.3.1",
+    "schematic-symbols": "^0.0.252",
+    "spicets": "^0.0.6",
+    "spicey": "^0.0.14"
+  },
+  "scripts": {
+    "render": "node render.mjs"
+  }
+}

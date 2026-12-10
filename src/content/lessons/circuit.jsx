@@ -266,9 +266,13 @@ function I2cFig() {
   const [hasR, setHasR] = useState(true);
   const [r, setR] = useState(4.7);
   const [speed, setSpeed] = useState(100);
+  const [cb, setCb] = useState(100); // 线上电容 pF
   const any = Object.values(pulls).some(Boolean);
   const lvl = any ? '0' : hasR ? '1' : '?';
-  const tr = 0.85 * r * 1000 * 100e-12 * 1e9; // ns，线上电容按 100pF
+  const tr = 0.8473 * r * 1000 * cb * 1e-12 * 1e9; // ns：0.3VDD 升到 0.7VDD 的时间
+  const rMin = (3.3 - 0.4) / 3; // kΩ：设备输出 0.4V 时至少能吸 3mA
+  const rMax = (limit0) => limit0 / (0.8473 * cb * 1e-12 * 1e9) / 1000; // kΩ
+  const tooSmall = r < rMin;
   const limit = speed === 100 ? 1000 : 300;
   const slow = tr > limit;
   const period = 1e6 / (speed * 1000) * 1000; // ns
@@ -284,10 +288,11 @@ function I2cFig() {
     <Fig
       controls={<>
         <Toggle on={hasR} onChange={setHasR}>上拉电阻</Toggle>
-        <Range label="阻值" min={1} max={47} step={0.1} value={r} onChange={setR} fmt={(v) => `${v.toFixed(1)}kΩ`} />
+        <Range label="阻值" min={0.5} max={47} step={0.1} value={r} onChange={setR} fmt={(v) => `${v.toFixed(1)}kΩ`} />
+        <Range label="线上电容" min={20} max={400} step={10} value={cb} onChange={setCb} fmt={(v) => `${v}pF`} />
         <Seg label="速度" value={speed} onChange={setSpeed} options={[[100, '100kHz'], [400, '400kHz']]} />
       </>}
-      caption={!hasR ? <span className="bad">没有上拉电阻：I2C 的设备只会"往下拉"，不会"往上推"，线一直是不确定的 ?，屏幕点不亮。</span> : slow ? <span className="bad">电阻太大，线"爬"回高电平太慢（约 {Math.round(tr)}ns，{speed}kHz 下最多 {limit}ns），波形变成圆的，通信会出错。换小一点的电阻或降低速度。</span> : <>I2C 上每个设备都只会把线<b>拉到 0</b>，松手后靠上拉电阻把线拉回 1。所以<b>谁都能说话，也不会两个人"打架"短路</b>。点下面的设备试试拉低。常用 4.7kΩ；很多模块板上已经自带了。</>}
+      caption={hasR && tooSmall ? <span className="bad">电阻太小（{r.toFixed(1)}kΩ）：设备拉低时要吸收 (3.3 − 0.4)V ÷ R ≈ {(2.9 / r).toFixed(1)}mA，超过 I2C 规定的 3mA，可能拉不到 0.4V 以下，读成 1。下限约 {rMin.toFixed(1)}kΩ。</span> : !hasR ? <span className="bad">没有上拉电阻：I2C 的设备只会"往下拉"，不会"往上推"，线一直是不确定的 ?，屏幕点不亮。</span> : slow ? <span className="bad">电阻太大，线"爬"回高电平太慢：上升时间 ≈ 0.85 × R × C = {Math.round(tr)}ns，{speed}kHz 下最多 {limit}ns。按现在 {cb}pF 的线上电容，电阻最大约 {rMax(limit).toFixed(1)}kΩ。</span> : <>允许范围约 <b>{rMin.toFixed(1)}k～{rMax(limit).toFixed(1)}kΩ</b>（下限：设备最多吸 3mA；上限：上升时间 ≤ {limit}ns，按 {cb}pF 线上电容）。现在上升时间 {Math.round(tr)}ns。I2C 上每个设备都只会把线<b>拉到 0</b>，松手后靠上拉电阻把线拉回 1。所以<b>谁都能说话，也不会两个人"打架"短路</b>。点下面的设备试试拉低。常用 4.7kΩ；很多模块板上已经自带了。</>}
     >
       <svg viewBox="0 0 1000 360">
         <T x={20} y={34} a="start" c={C.ink} w={600} fs={14}>SDA 数据线</T>
@@ -454,7 +459,8 @@ export default {
     one: 'I2C 上的每个设备都只会把线"拉低"，不会"推高"。线回到高电平全靠上拉电阻。没有它，屏幕点不亮；太大或太小，通信都会出问题。',
     points: [
       { t: '"开漏"：只拉不推', d: '这样多个设备挂在同一根线上，谁说话都不会和别人"打架"短路。' },
-      { t: '常用 4.7kΩ', d: '100kHz 用 4.7k~10k，400kHz 用 2.2k~4.7k。线越长、设备越多，电阻要越小。' },
+      { t: '为什么是 4.7kΩ', d: '有上下限：太小，设备拉低时要吸的电流超过 3mA，拉不到 0.4V 以下，下限约 1kΩ；太大，给线上电容充电太慢，上升时间超标（100kHz 最多 1000ns，400kHz 最多 300ns）。4.7k 在 100kHz 下很宽裕。' },
+      { t: '上限怎么算', d: '上升时间 ≈ 0.85 × R × C线。线上电容 100pF 时，100kHz 的 R 最大约 12k，400kHz 最大约 3.5k。所以 400kHz 稳妥起见用 2.2k～3.3k，线长、设备多时电容更大，电阻要更小。' },
       { t: '模块可能自带上拉', d: '很多 OLED、传感器模块板上已经有了。挂太多个，并联后电阻变得很小，也会出问题。' },
       { t: '先扫一下地址', d: '接好后跑一个 I2C 扫描程序，能扫到地址说明接线和上拉都没问题。' },
     ],

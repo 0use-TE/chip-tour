@@ -284,3 +284,24 @@
 .ota-cmp th.me, .ota-cmp td.me { background: var(--accent-soft); }
 .ota-cmp thead th { font: 500 20px var(--serif); }
 .ota-cmp td { font-size: 14px; line-height: 1.55; }
+
+/* 外设底层：步骤 */
+.px-steps { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.px-h { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.px-step { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--paper-hi); border: 1px solid var(--rule-soft); }
+.px-step > span { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #f6f1e6; font: 600 12px/22px var(--mono); text-align: center; }
+.px-step b { font-size: 14px; display: block; }
+.px-step code { display: block; margin: 4px 0; font: 12.5px var(--mono); background: #1d1b16; color: #ece5d6; padding: 6px 10px; border-radius: 8px; overflow-x: auto; white-space: pre; }
+.px-step p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+
+/* 真实画法：tscircuit 生成的原理图 / PCB */
+.real-box { border-radius: 18px; padding: 14px; }
+.real-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.real-tabs button { border: 1px solid var(--rule); background: var(--paper-hi); color: var(--ink-2); border-radius: 999px; padding: 5px 14px; font-size: 13px; cursor: pointer; }
+.real-tabs button.on { background: var(--ink); color: #f6f1e6; border-color: var(--ink); }
+.real-view { border-radius: 12px; overflow: hidden; display: flex; justify-content: center; }
+.real-view.sch { background: #f5f1ed; }
+.real-view.pcb { background: #000; }
+.real-view img { display: block; width: 100%; max-width: 760px; height: auto; }
+.real-notes { margin: 12px 0 6px; padding-left: 20px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.real-src { margin: 0; font-size: 12.5px; color: var(--mute, #8f887a); }

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
 import { ArrowLeftOutlined, ArrowRightOutlined, CopyOutlined, CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons';
@@ -36,6 +36,8 @@ export default function Lesson({ path, data, vsName }) {
       </header>
 
       <section className="ls-fig"><Fig key={path} /></section>
+
+      {L.real && <RealDrawing key={path} r={L.real} />}
 
       {L.diff && (
         <section className="ls-sec">
@@ -103,5 +105,25 @@ export default function Lesson({ path, data, vsName }) {
         {next ? <button type="button" className="ls-nb next" onClick={() => nav(next)}><span>下一篇</span><b>{LESSONS[next].title}</b><ArrowRightOutlined /></button> : <span />}
       </nav>
     </article>
+  );
+}
+
+/** 用 tscircuit 生成的真实原理图 / PCB（静态 SVG，见 tools/circuits） */
+function RealDrawing({ r }) {
+  const [v, setV] = useState('sch');
+  return (
+    <section className="ls-sec">
+      <h2>真实画法：{r.title}</h2>
+      <div className="real-box frost">
+        <div className="real-tabs">
+          {[['sch', '原理图'], ['pcb', 'PCB 布局']].map(([k, t]) => (
+            <button key={k} type="button" className={v === k ? 'on' : ''} onClick={() => setV(k)}>{t}</button>
+          ))}
+        </div>
+        <a className={`real-view ${v}`} href={v === 'sch' ? r.sch : r.pcb} target="_blank" rel="noreferrer" title="点开看大图"><img src={v === 'sch' ? r.sch : r.pcb} alt={`${r.title} ${v === 'sch' ? '原理图' : 'PCB'}`} /></a>
+        <ul className="real-notes">{(v === 'sch' ? r.schNotes : r.pcbNotes).map((n) => <li key={n}>{n}</li>)}</ul>
+        <p className="real-src">点图可以打开大图。用 <a href="https://github.com/tscircuit/tscircuit" target="_blank" rel="noreferrer">tscircuit</a> 以代码描述电路后自动生成，源文件在仓库 tools/circuits/src/。</p>
+      </div>
+    </section>
   );
 }
