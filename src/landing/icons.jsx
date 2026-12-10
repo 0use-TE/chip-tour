@@ -4,6 +4,12 @@ import React from 'react';
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
 const PATHS = {
+  logic: (
+    <>
+      <path d="M9 8h7a8 8 0 0 1 0 16H9z" {...P} />
+      <path d="M4 12h5M4 20h5M24 16h4" {...P} />
+    </>
+  ),
   cpu: (
     <>
       <rect x="8" y="8" width="16" height="16" rx="2" {...P} />

@@ -20,6 +20,23 @@ export const TRACKS = [
     ],
   },
   {
+    id: 'logic', label: '数电', path: '/logic', prefix: '/logic',
+    title: '数电基础：寄存器背后的那些事', icon: 'logic',
+    lede: '位运算、补码、逻辑电平、触发器、计数器、移位寄存器、状态机……只挑嵌入式真正用得上的数字电路知识，每课都对应到寄存器和外设上。',
+    items: [
+      { to: '/logic/bits', t: '位运算', d: '二进制、十六进制，怎么只改寄存器的一位' },
+      { to: '/logic/signed', t: '补码和字节序', d: '传感器读数为什么会离谱' },
+      { to: '/logic/levels', t: '逻辑电平', d: '3.3V 和 5V 能不能直接接' },
+      { to: '/logic/gates', t: '逻辑门', d: '与或非异或，还有低电平有效' },
+      { to: '/logic/timing', t: '时序图', d: '建立时间、保持时间，手册波形怎么看' },
+      { to: '/logic/flipflop', t: '触发器', d: '芯片怎么记住一个数，寄存器是什么' },
+      { to: '/logic/counter', t: '计数器', d: '定时器、PWM、波特率都是数出来的' },
+      { to: '/logic/shift', t: '移位寄存器', d: '串口怎么把一个字节变成一串位' },
+      { to: '/logic/mux', t: '选择器和译码器', d: '引脚复用和寄存器地址' },
+      { to: '/logic/fsm', t: '状态机', d: '按键消抖、协议解析的写法' },
+    ],
+  },
+  {
     id: 'mcu', label: '外设', path: '/mcu', prefix: '/mcu',
     title: '片上外设：芯片里面的功能', icon: 'ram',
     lede: 'GPIO、中断、定时器、ADC、DMA、低功耗……这些是 AI 写初始化代码时要配置的东西，配得对不对，你得看得懂。',
