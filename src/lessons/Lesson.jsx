@@ -7,6 +7,7 @@ import { annotate } from './Term.jsx';
 import { markSeen, saveQuiz } from '../lib/progress.js';
 import { LESSONS } from '../content/lessons/index.js';
 import { ChipShelf } from '../content/lessons/chips.jsx';
+import { PHOTOS } from '../content/photos.js';
 import '../landing/landing.css';
 import './lessons.css';
 
@@ -38,6 +39,8 @@ export default function Lesson({ path, data, vsName }) {
       <section className="ls-fig"><Fig key={path} /></section>
 
       {L.real && <RealDrawing key={path} r={L.real} />}
+
+      {!data && PHOTOS[path] && <Photos list={PHOTOS[path]} />}
 
       {L.diff && (
         <section className="ls-sec">
@@ -124,6 +127,32 @@ function RealDrawing({ r }) {
         <ul className="real-notes">{(v === 'sch' ? r.schNotes : r.pcbNotes).map((n) => <li key={n}>{n}</li>)}</ul>
         <p className="real-src">点图可以打开大图。用 <a href="https://github.com/tscircuit/tscircuit" target="_blank" rel="noreferrer">tscircuit</a> 以代码描述电路后自动生成，源文件在仓库 tools/circuits/src/。</p>
       </div>
+    </section>
+  );
+}
+
+/** 实物照片（维基共享资源），每张都标作者、协议和来源 */
+function Photos({ list }) {
+  const base = import.meta.env.BASE_URL;
+  return (
+    <section className="ls-sec">
+      <h2>实物长什么样</h2>
+      <div className="ph-grid">
+        {list.map((p) => (
+          <figure key={p.img} className="ph-item">
+            <a href={p.page} target="_blank" rel="noreferrer"><img src={base + p.img} alt={p.cap} loading="lazy" /></a>
+            <figcaption>
+              <span>{p.cap}</span>
+              <small>
+                <a href={p.page} target="_blank" rel="noreferrer">{p.author}</a>
+                {' · '}
+                {p.licenseUrl ? <a href={p.licenseUrl} target="_blank" rel="noreferrer">{p.license}</a> : p.license}
+              </small>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="ph-note">照片来自维基共享资源（Wikimedia Commons），按各自的协议使用，本站缩小了尺寸。点图片或作者名可以看原图和授权详情。</p>
     </section>
   );
 }
