@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import amsSch from '../circuits/ams1117.sch.svg?url';
 import amsPcb from '../circuits/ams1117.pcb.svg?url';
 import { C, Fig, Seg, Toggle, Range, Box, T, Mark, Res, Gnd, Flow } from '../../lessons/kit.jsx';
-import { S, Sheet, W as Wr, J, R as Rs, Cap, Btn, Vcc, Gd, Net, Note, Ic, Xtal, NC } from '../../lessons/sch.jsx';
+import { S, Sheet, W as Wr, J, R as Rs, Cap, Btn, Vcc, Gd, Net, Note, Ic, Xtal, NC, Ind } from '../../lessons/sch.jsx';
 
 /*
  * 补充的六篇："为什么要这样画"一类的问题。
@@ -158,17 +158,27 @@ function CapsFig() {
         {' '}{cin ? '输入：电容就近供应芯片突然要的电流，芯片脚上的电压很稳。' : <span className="bad">输入：电源线有电感，跟不上电流的快速变化，芯片脚上的电压跌落、振铃（示意）。线越长越严重。</span>}
       </>}
     >
-      <svg viewBox="0 0 1000 330">
+      <Sheet w={1000} h={340} title="稳压器的电容" id="cp">
         {/* 电路 */}
-        <T x={20} y={30} a="start" fs={12} c={C.ink2} w={600}>电源线</T>
-        <path d="M20 90 H70" stroke={C.ink} strokeWidth="2" />
-        <path d="M70 90 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0" stroke={C.ink} strokeWidth="1.8" fill="none" />
-        <T x={94} y={72} fs={10.5}>线的电感</T>
-        <path d="M118 90 H230" stroke={C.ink} strokeWidth="2" />
-        {cin && <g><path d="M170 90 V112 M158 112 H182 M158 120 H182 M170 120 V132" stroke={C.ink} strokeWidth="1.6" /><Gnd x={170} y={132} /><T x={190} y={122} a="start" fs={11} c={C.acc} w={600}>C<tspan fontSize="8">IN</tspan></T></g>}
-        <Box x={230} y={66} w={120} h={50} label={ldo ? 'LDO' : '降压芯片'} dark />
-        <path d="M350 90 H440" stroke={C.ink} strokeWidth="2" />
-        {cout > 0 && <g><path d="M390 90 V112 M378 112 H402 M378 120 H402 M390 120 V132" stroke={C.ink} strokeWidth="1.6" /><Gnd x={390} y={132} /><T x={406} y={122} a="start" fs={11} c={C.acc} w={600}>{cout}µF</T></g>}
+        <Net x={20} y={90} n="VIN 5V" />
+        <Wr d="M20 90 H70" />
+        <Ind x={100} y={90} refd="电源线" val="线的电感" side={1} />
+        <Wr d="M130 90 H186" />
+        {cin && <g>
+          <J x={160} y={90} />
+          <Wr d="M160 90 V100" />
+          <Cap x={160} y={120} rot={90} refd="C1" val="C_IN" side={-1} hl={C.acc} />
+          <Gd x={160} y={140} />
+        </g>}
+        <Ic x={210} y={66} w={110} h={60} refd="U1" val={ldo ? 'LDO' : '降压芯片'} pins={[{ n: 'VIN', side: 'l', at: 24 }, { n: 'VOUT', side: 'r', at: 24 }, { n: 'GND', side: 'b', at: 55 }]} />
+        <Gd x={265} y={150} />
+        <Wr d="M344 90 H440" />
+        {cout > 0 && <g>
+          <J x={385} y={90} />
+          <Wr d="M385 90 V100" />
+          <Cap x={385} y={120} rot={90} refd="C2" val={`${cout}µF`} side={1} hl={C.acc} />
+          <Gd x={385} y={140} />
+        </g>}
         <T x={440} y={84} a="end" fs={11}>→ 负载</T>
         <Flow d="M20 90 H440" n={4} dur={2} />
         {/* 波形 */}
@@ -186,7 +196,7 @@ function CapsFig() {
           {ldo && <T x={470 + (8 / TM) * 500} y={140} fs={10} c={C.ctl}>↑ 负载电流突然变大</T>}
         </g>
         <T x={20} y={320} a="start" fs={10.5}>波形是按图中假设算出来 / 画出来的示意，实际数值看芯片手册和实测。</T>
-      </svg>
+      </Sheet>
     </Fig>
   );
 }

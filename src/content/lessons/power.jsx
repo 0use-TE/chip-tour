@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { C, Fig, Seg, Toggle, Range, Box, Mark, T, Gnd, Flow, Meter } from '../../lessons/kit.jsx';
 import { ChipCard } from './buckds.jsx';
+import { S, Sheet, W, J, R, Cap, D as Dio, Ind, Ic, Vcc, Gd, Net, Note, Batt } from '../../lessons/sch.jsx';
 
 /*
  * 常见降压芯片。数值是各家数据手册里的典型参数，选型前请再查一遍手册；
@@ -169,30 +170,31 @@ function BuckFig() {
       </>}
       caption={bad ? verdict : <>开关每个周期接通 <b>{(D * 100).toFixed(0)}%</b> 的时间（占空比 = 输出 ÷ 输入）。电感电流在 {Math.max(0, imin).toFixed(2)}A 和 {ipk.toFixed(2)}A 之间来回爬。{verdict} 电感的<b>饱和电流</b>至少选 {(ipk * 1.3).toFixed(1)}A。</>}
     >
-      <svg viewBox="0 0 1000 460">
+      <Sheet w={1000} h={460} title="降压原理" id="bk">
         {/* 原理图 */}
-        <T x={60} y={92} c={C.ink} w={700} fs={14}>{vin}V</T>
-        <path d="M90 87 H170" stroke={C.ink} strokeWidth="2" />
-        <circle cx="170" cy="87" r="4" fill={C.ink} />
-        <path d="M170 87 L222 70" stroke={C.acc} strokeWidth="3" strokeLinecap="round">
+        <Net x={40} y={87} n={`VIN ${vin}V`} />
+        <W d="M40 87 H170" />
+        <rect x="150" y="40" width="100" height="70" rx="4" fill="none" stroke={S.pin} strokeDasharray="4 3" />
+        <Note x={200} y={34} a="middle" fs={11} c={S.pin}>U1 内部：开关管</Note>
+        <circle cx="170" cy="87" r="3" fill={S.bg} stroke={S.sym} strokeWidth="1.6" />
+        <path d="M170 87 L222 70" stroke={S.sym} strokeWidth="2.6" strokeLinecap="round">
           <animate attributeName="d" values="M170 87 L222 70;M170 87 L230 87;M170 87 L230 87;M170 87 L222 70" keyTimes={`0;0.01;${Math.max(0.02, D).toFixed(2)};1`} dur="1.2s" repeatCount="indefinite" />
         </path>
-        <circle cx="230" cy="87" r="4" fill={C.ink} />
-        <T x={200} y={50} c={C.mute} fs={11.5}>开关（在芯片里）</T>
-        <path d="M230 87 H330" stroke={C.ink} strokeWidth="2" />
-        <circle cx="300" cy="87" r="4" fill={C.ink} />
-        <T x={300} y={70} mono fs={11}>SW</T>
-        <path d="M300 87 V112" stroke={C.ink} strokeWidth="2" />
-        <path d="M288 128 H312 L300 112 Z" fill={C.ink} /><path d="M288 112 H312" stroke={C.ink} strokeWidth="2" />
-        <path d="M300 128 V150" stroke={C.ink} strokeWidth="2" /><Gnd x={300} y={150} />
-        <T x={250} y={140} c={C.mute} fs={11.5}>二极管</T>
-        <path d="M330 87 q12 -22 24 0 q12 -22 24 0 q12 -22 24 0 q12 -22 24 0" fill="none" stroke={C.cu} strokeWidth="3" />
-        <T x={378} y={56} c={C.cu} w={600} fs={12}>电感 {L}µH</T>
-        <path d="M426 87 H600" stroke={C.ok} strokeWidth="2.5" />
-        <path d="M520 87 V115 M505 115 H535 M505 123 H535 M520 123 V150" stroke={C.ink} strokeWidth="2" fill="none" /><Gnd x={520} y={150} />
-        <T x={555} y={125} a="start" c={C.mute} fs={11.5}>输出电容</T>
-        <T x={640} y={92} a="start" c={bad ? C.bad : C.ok} w={700} fs={15}>{vout}V · {io.toFixed(1)}A</T>
-        {!bad && <Flow d="M90 87 H170 L230 87 H330 H600" n={4} dur={1.2} r={3.5} />}
+        <circle cx="230" cy="87" r="3" fill={S.bg} stroke={S.sym} strokeWidth="1.6" />
+        <W d="M233 87 H330" />
+        <J x={300} y={87} />
+        <Net x={260} y={87} n="SW" />
+        <W d="M300 87 V94" />
+        <Dio x={300} y={120} rot={-90} kind="sk" refd="D1" val="续流二极管" side={-1} />
+        <Gd x={300} y={146} />
+        <Ind x={380} y={87} L={50} refd="L1" val={`${L}µH`} />
+        <W d="M430 87 H600" hl={bad ? C.bad : undefined} />
+        <J x={520} y={87} />
+        <W d="M520 87 V95" />
+        <Cap x={520} y={115} rot={90} refd="C1" val="输出电容" side={1} />
+        <Gd x={520} y={135} />
+        <T x={610} y={92} a="start" c={bad ? C.bad : C.ok} w={700} fs={15}>VOUT {vout}V · {io.toFixed(1)}A</T>
+        {!bad && <Flow d="M40 87 H170 L230 87 H330 H600" n={4} dur={1.2} r={3.5} />}
         <T x={980} y={30} a="end" c={C.mute} fs={12}>开关飞快地通、断，电感把一段一段的电"抹平"</T>
 
         {/* 波形 */}
@@ -209,7 +211,7 @@ function BuckFig() {
         <line x1={X0} x2={X0 + N * P} y1={iy(0)} y2={iy(0)} stroke={C.rule} />
         {!bad && <path d={il} fill="none" stroke={imin < 0 || r > 0.6 ? C.bad : C.acc} strokeWidth="2.6" />}
         {!bad && <T x={X0 + D * P} y={iy(ipk) - 6} c={C.ink} fs={11}>峰值 {ipk.toFixed(2)}A</T>}
-      </svg>
+      </Sheet>
     </Fig>
   );
 }
@@ -317,62 +319,58 @@ function FbFig() {
       </>}
       caption={cap}
     >
-      <svg viewBox="0 40 1000 310">
-        <T x={40} y={125} c={C.ink} w={700} fs={14}>输入</T>
-        <path d="M70 120 H260" stroke={C.ink} strokeWidth="2" />
+      <Sheet w={1000} h={370} title="降压芯片典型接法" id="fb">
+        <Net x={40} y={110} n="VIN" />
+        <W d="M40 110 H236" />
         <g {...hot('cin')}>
-          {ring('cin', 110, 130, 80, 90)}
-          <path d="M150 120 V160 M132 160 H168 M132 168 H168 M150 168 V196" stroke={C.ink} strokeWidth="2" fill="none" /><Gnd x={150} y={196} />
-          <T x={150} y={236} fs={11.5} c={C.ink2}>输入电容</T>
+          {ring('cin', 98, 96, 90, 92)}
+          <J x={130} y={110} />
+          <W d="M130 110 V124" />
+          <Cap x={130} y={144} rot={90} refd="C1" val="10µF" side={1} />
+          <Gd x={130} y={164} />
         </g>
-        <rect x="260" y="90" width="170" height="150" rx="12" fill={C.dark} />
-        <T x={345} y={170} c="#fff" w={700} fs={15}>降压芯片</T>
-        {[['VIN', 260, 124, 'start', 8], ['GND', 260, 214, 'start', 8], ['BST', 430, 114, 'end', -8], ['SW', 430, 154, 'end', -8], ['FB', 430, 214, 'end', -8]].map(([n, x, y, a, dx]) => (
-          <T key={n} x={x + dx} y={y} a={a} c="#d9cfbb" fs={11} mono>{n}</T>
-        ))}
-        <path d="M260 210 H230 V240" stroke={C.ink} strokeWidth="2" fill="none" /><Gnd x={230} y={240} />
+        <Ic x={260} y={80} w={150} h={150} refd="U1" val="降压芯片" pins={[{ n: 'VIN', side: 'l', at: 30 }, { n: 'GND', side: 'l', at: 130 }, { n: 'BST', side: 'r', at: 24 }, { n: 'SW', side: 'r', at: 64 }, { n: 'FB', side: 'r', at: 130 }]} />
+        <W d="M236 210 H220 V220" /><Gd x={220} y={220} />
         <g {...hot('bst')}>
-          {ring('bst', 440, 96, 70, 62)}
-          <path d="M430 110 H480 V124 M466 124 H494 M466 132 H494 M480 132 V150" stroke={C.ink} strokeWidth="2" fill="none" />
-          <T x={520} y={128} a="start" fs={11.5} c={C.ink2}>0.1µF</T>
+          {ring('bst', 448, 92, 90, 64)}
+          <W d="M434 104 H470" />
+          <Cap x={470} y={124} rot={90} refd="C2" val="0.1µF" side={1} />
+          <J x={470} y={144} />
         </g>
-        <path d="M430 150 H560" stroke={C.ink} strokeWidth="2" />
-        <circle cx="530" cy="150" r="4" fill={C.ink} />
+        <W d="M434 144 H560" />
         <g {...hot('d')}>
-          {ring('d', 500, 170, 90, 110)}
-          <path d="M530 150 V196" stroke={C.ink} strokeWidth="2" />
-          <path d="M516 214 H544 L530 196 Z" fill={C.ink} /><path d="M516 196 H544" stroke={C.ink} strokeWidth="2" />
-          <path d="M530 214 V240" stroke={C.ink} strokeWidth="2" /><Gnd x={530} y={240} />
-          <T x={560} y={210} a="start" fs={11.5} c={C.ink2}>肖特基</T>
+          {ring('d', 504, 150, 92, 82)}
+          <J x={530} y={144} />
+          <W d="M530 144 V154" />
+          <Dio x={530} y={180} rot={-90} kind="sk" refd="D1" val="SS34" side={1} />
+          <Gd x={530} y={206} />
         </g>
         <g {...hot('l')}>
-          {ring('l', 556, 116, 108, 46)}
-          <path d="M560 150 q12 -22 24 0 q12 -22 24 0 q12 -22 24 0 q12 -22 24 0" fill="none" stroke={C.cu} strokeWidth="3" />
-          <T x={608} y={110} c={C.cu} fs={11.5} w={600}>电感</T>
+          {ring('l', 556, 108, 108, 50)}
+          <Ind x={610} y={144} L={50} refd="L1" val="电感" />
         </g>
-        <path d="M656 150 H940" stroke={C.ok} strokeWidth="2.6" />
-        <T x={945} y={140} a="end" c={C.ok} w={700} fs={15}>{real.toFixed(2)}V</T>
+        <W d="M660 144 H940" hl={C.ok} />
+        <T x={945} y={134} a="end" c={C.ok} w={700} fs={15}>{real.toFixed(2)}V</T>
         <g {...hot('cout')}>
-          {ring('cout', 670, 160, 90, 100)}
-          <path d="M710 150 V196 M692 196 H728 M692 204 H728 M710 204 V230" stroke={C.ink} strokeWidth="2" fill="none" /><Gnd x={710} y={230} />
-          <T x={710} y={272} fs={11.5} c={C.ink2}>输出电容</T>
+          {ring('cout', 694, 150, 90, 68)}
+          <J x={720} y={144} />
+          <W d="M720 144 V154" />
+          <Cap x={720} y={174} rot={90} refd="C3" val="22µF" side={1} />
+          <Gd x={720} y={194} />
         </g>
         <g {...hot('fb')}>
-          {ring('fb', 790, 160, 150, 180)}
-          <circle cx="840" cy="150" r="4" fill={C.ink} />
-          <path d="M840 150 V172 M840 220 V268 M840 316 V322" stroke={C.ink} strokeWidth="2" />
-          <rect x="832" y="172" width="16" height="48" rx="2" fill={C.paper} stroke={C.acc} strokeWidth="2" />
-          <rect x="832" y="268" width="16" height="48" rx="2" fill={C.paper} stroke={C.acc} strokeWidth="2" />
-          <Gnd x={840} y={322} />
-          <T x={858} y={192} a="start" c={C.acc} w={700} fs={13}>R1</T>
-          <T x={858} y={210} a="start" mono fs={12} c={C.ink}>{fmtOhm(R1)}</T>
-          <T x={858} y={288} a="start" c={C.acc} w={700} fs={13}>R2</T>
-          <T x={858} y={306} a="start" mono fs={12} c={C.ink}>10kΩ</T>
-          <circle cx="840" cy="244" r="4" fill={C.acc} />
-          <path d="M840 244 H460 V210 H430" stroke={C.acc} strokeWidth="2" fill="none" />
-          <T x={640} y={238} c={C.acc} fs={11.5}>FB 一直盯着 {vref}V</T>
+          {ring('fb', 800, 150, 140, 175)}
+          <J x={840} y={144} />
+          <R x={840} y={184} rot={90} refd="R1" val={fmtOhm(R1)} side={1} hl={C.acc} />
+          <W d="M840 214 V234" hl={C.acc} />
+          <J x={840} y={224} hl={C.acc} />
+          <R x={840} y={264} rot={90} refd="R2" val="10kΩ" side={1} hl={C.acc} />
+          <Gd x={840} y={294} />
+          <W d="M840 224 H780 V250 H460 V210 H434" hl={C.acc} />
+          <T x={620} y={268} c={C.acc} fs={11.5}>FB 一直盯着 {vref}V</T>
         </g>
-      </svg>
+        <Note x={40} y={350} fs={10.5} c={S.pin}>C1、C3 的容量和 SS34 只是常见取值（经验值），具体按芯片手册的典型电路。</Note>
+      </Sheet>
     </Fig>
   );
 }
@@ -454,29 +452,34 @@ function BattFig() {
         ? <>USB 5V → <b>TP4056</b> 充电芯片 → 电池，充到 4.2V 自动停。注意它是线性充电，1A 充电时自己会发热；<b>锂电池还要配保护板</b>（过充、过放、短路），很多电池自带。</>
         : <>锂电池满电 4.2V，用到 3.0V 左右就该停了，<b>电压一直在变</b>。所以要么用低压差 LDO 稳到 3.3V，要么升压到 5V。拖动滑块看看电快用完时谁先撑不住。</>}
     >
-      <svg viewBox="0 0 1000 300">
-        <g transform="translate(40 60)">
-          <rect x="0" y="0" width="140" height="70" rx="10" fill={C.paper} stroke={C.ink} strokeWidth="2" />
-          <rect x="140" y="22" width="10" height="26" rx="3" fill={C.ink} />
-          <rect x="6" y="6" width={(128 * pct) / 100} height="58" rx="6" fill={pct < 20 ? C.bad : C.ok} opacity=".75" style={{ transition: 'width .3s' }} />
-          <T x={70} y={42} c={C.ink} w={700} fs={16}>{vb.toFixed(2)}V</T>
-          <T x={70} y={92} fs={12}>锂电池 · 约 {pct}%</T>
-          {usb && <g><T x={70} y={130} c={C.acc} w={700} fs={13}>↑ TP4056 正在充电</T><Flow d="M70 175 V80" n={3} dur={1.2} r={3.5} /><T x={70} y={192} fs={12}>USB 5V</T></g>}
-        </g>
-        <path d="M190 95 H250 M250 62 V248" stroke={C.ink} strokeWidth="2" fill="none" />
+      <Sheet w={1000} h={310} title="锂电池供电" id="bt">
+        <Batt x={110} y={130} refd="B1" val={`${vb.toFixed(2)}V · ${pct}%`} />
+        <W d="M110 100 V70 H250" hl={pct < 20 ? C.bad : undefined} />
+        <Gd x={110} y={160} />
+        <Net x={150} y={70} n="VBAT" />
+        <W d="M250 62 V248" hl={pct < 20 ? C.bad : undefined} />
+        {usb && <g>
+          <Ic x={60} y={210} w={110} h={56} refd="" val="" pins={[{ n: 'VCC', side: 'l', at: 28 }, { n: 'BAT', side: 'r', at: 28 }]} />
+          <Note x={115} y={258} a="middle" fs={11} w={700} c={S.ref}>U1 TP4056</Note>
+          <W d="M36 238 V222" /><Vcc x={36} y={222} n="USB 5V" />
+          <W d="M194 238 H220 V70" hl={C.acc} />
+          <J x={220} y={70} hl={C.acc} />
+          <Flow d="M194 238 H220 V70" n={3} dur={1.2} r={3.5} />
+          <T x={232} y={290} a="start" c={C.acc} w={700} fs={12.5}>TP4056 正在充电</T>
+        </g>}
         {rows.map(([n, s, d], i) => {
           const y = 40 + i * 62;
           return (
             <g key={n}>
-              <path d={`M250 ${y + 22} H290`} stroke={C.ink} strokeWidth="2" />
-              <rect x="290" y={y} width="300" height="44" rx="10" fill={C.paper} stroke={C.ink} strokeWidth="1.4" />
+              <W d={`M250 ${y + 22} H290`} /><J x={250} y={y + 22} />
+              <rect x="290" y={y} width="300" height="44" fill={S.fill} stroke={S.sym} strokeWidth="1.8" />
               <T x={440} y={y + 27} c={C.ink} fs={13.5} w={600}>{n}</T>
               <Mark x={620} y={y + 22} ok={s === 'ok'} r={10} />
               <T x={640} y={y + 27} a="start" c={s === 'ok' ? C.ok : s === 'warn' ? C.ctl : C.bad} fs={13}>{d}</T>
             </g>
           );
         })}
-      </svg>
+      </Sheet>
     </Fig>
   );
 }
@@ -514,28 +517,39 @@ function PowerFig() {
       </>}
       caption={cap}
     >
-      <svg viewBox="0 0 1000 400">
-        <Box x={30} y={120} w={130} h={70} label={`${vin}V`} sub="输入" />
-        <path d="M160 155 H260" stroke={C.ink} strokeWidth="2.4" />
-        <g>
-          <rect x="260" y="105" width="170" height="100" rx="12" fill={hot ? '#e0603a' : C.dark} style={{ transition: 'fill .3s' }} />
-          {hot && <rect x="260" y="105" width="170" height="100" rx="12" fill="#ffb347" opacity=".35" className="blink" />}
-          <T x={345} y={148} fs={16} w={700} c="#fff">{ldo ? 'LDO' : 'DC-DC'}</T>
-          <T x={345} y={170} fs={11.5} c="#e8dfcc">{ldo ? '多余电压 → 发热' : '开关 + 电感，几乎不发热'}</T>
-          {!ldo && <path d="M300 190 q10 -14 20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#e8dfcc" strokeWidth="1.5" />}
-        </g>
-        <path d="M430 155 H560" stroke={low ? C.bad : C.ok} strokeWidth="3" />
-        <T x={495} y={143} c={low ? C.bad : C.ok} w={700} fs={14}>{vout.toFixed(1)}V</T>
-        {I > 0 && <Flow d="M170 155 H560" color={capOver ? C.bad : C.acc} n={4} dur={1.4} />}
-        <path d="M560 40 V370" stroke={low ? C.bad : C.ok} strokeWidth="4" strokeLinecap="round" />
+      <Sheet w={1000} h={420} title="3.3V 稳压" id="pw">
+        <Vcc x={70} y={130} n={`VIN ${vin}V`} />
+        <W d="M70 130 V155 H236" />
+        <J x={150} y={155} />
+        <W d="M150 155 V165" />
+        <Cap x={150} y={185} rot={90} refd="C1" val="10µF" side={-1} />
+        <Gd x={150} y={205} />
+        <Ic x={260} y={110} w={170} h={100} refd="U1" val={ldo ? 'AMS1117-3.3（LDO）' : 'DC-DC 降压'}
+          pins={ldo
+            ? [{ n: 'VIN', no: 3, side: 'l', at: 45 }, { n: 'VOUT', no: 2, side: 'r', at: 45 }, { n: 'GND', no: 1, side: 'b', at: 85 }]
+            : [{ n: 'VIN', side: 'l', at: 45 }, { n: 'VOUT', side: 'r', at: 45 }, { n: 'GND', side: 'b', at: 85 }]} />
+        {hot && <rect x="261" y="111" width="168" height="98" fill="#ffb347" opacity=".45" className="blink" />}
+        <Note x={345} y={184} a="middle" fs={11} c={hot ? C.bad : S.val} w={hot ? 700 : 400}>{ldo ? '多余电压 → 发热' : '开关 + 电感，几乎不发热'}</Note>
+        {!ldo && <path d="M305 196 q10 -12 20 0 t20 0 t20 0 t20 0" fill="none" stroke={S.sym} strokeWidth="1.4" />}
+        <Gd x={345} y={234} />
+        <W d="M454 155 H560" hl={low ? C.bad : C.ok} />
+        <J x={500} y={155} hl={low ? C.bad : C.ok} />
+        <W d="M500 155 V165" />
+        <Cap x={500} y={185} rot={90} refd="C2" val="22µF" side={1} />
+        <Gd x={500} y={205} />
+        <T x={500} y={143} c={low ? C.bad : C.ok} w={700} fs={14}>{vout.toFixed(1)}V</T>
+        {I > 0 && <Flow d="M70 155 H560" color={capOver ? C.bad : C.acc} n={4} dur={1.4} />}
+        <W d="M560 40 V370" hl={low ? C.bad : C.ok} w={2.2} />
+        <Net x={566} y={34} n="3V3" hl={low ? C.bad : undefined} />
         {LOADS.map(([k, name, mA], i) => {
           const y = 40 + i * 55;
           const o = !!on[k];
           return (
             <g key={k} className="hot" onClick={() => setOn({ ...on, [k]: !o })} style={{ opacity: o ? 1 : 0.45 }}>
-              <path d={`M560 ${y + 22} H600`} stroke={o ? C.ok : C.rule} strokeWidth="2.2" />
+              <W d={`M560 ${y + 22} H600`} />
+              <J x={560} y={y + 22} />
               <rect className="ring" x="596" y={y - 2} width="250" height="48" rx="10" />
-              <rect x="600" y={y + 2} width="242" height="40" rx="8" fill={C.paper} stroke={o ? C.ink : C.rule} strokeWidth="1.4" />
+              <rect x="600" y={y + 2} width="242" height="40" fill={S.fill} stroke={o ? S.sym : S.border} strokeWidth="1.6" />
               <rect x="612" y={y + 14} width="16" height="16" rx="4" fill={o ? C.acc : 'none'} stroke={o ? C.acc : C.mute} strokeWidth="1.5" />
               {o && <path d={`M615 ${y + 22} l4 4 l7 -8`} stroke="#fff" strokeWidth="2" fill="none" />}
               <T x={640} y={y + 27} a="start" c={C.ink} fs={13.5}>{name}</T>
@@ -543,10 +557,10 @@ function PowerFig() {
             </g>
           );
         })}
-        <T x={720} y={385} fs={12}>点右边的设备，打开或关掉它</T>
-        <Meter x={40} y={260} w={360} value={I} max={1000} warn={800} label="总电流（稳压芯片最多约 800mA）" unit="mA" />
-        <Meter x={40} y={320} w={360} value={+heat.toFixed(2)} max={3} warn={1} label="稳压芯片发热（超过 1W 就烫手）" unit="W" />
-      </svg>
+        <T x={700} y={392} fs={12}>点右边的设备，打开或关掉它</T>
+        <Meter x={40} y={290} w={360} value={I} max={1000} warn={800} label="总电流（稳压芯片最多约 800mA）" unit="mA" />
+        <Meter x={40} y={350} w={360} value={+heat.toFixed(2)} max={3} warn={1} label="稳压芯片发热（超过 1W 就烫手）" unit="W" />
+      </Sheet>
     </Fig>
   );
 }
