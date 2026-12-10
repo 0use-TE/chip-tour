@@ -27,6 +27,7 @@ export const TRACKS = [
       { to: '/logic/bits', t: '位运算', d: '二进制、十六进制，怎么只改寄存器的一位' },
       { to: '/logic/signed', t: '补码和字节序', d: '传感器读数为什么会离谱' },
       { to: '/logic/levels', t: '逻辑电平', d: '3.3V 和 5V 能不能直接接' },
+      { to: '/logic/pull', t: '上拉下拉', d: '为什么都是弱的，阻值怎么选' },
       { to: '/logic/gates', t: '逻辑门', d: '与或非异或，还有低电平有效' },
       { to: '/logic/timing', t: '时序图', d: '建立时间、保持时间，手册波形怎么看' },
       { to: '/logic/flipflop', t: '触发器', d: '芯片怎么记住一个数，寄存器是什么' },
