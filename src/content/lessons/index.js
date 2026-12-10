@@ -9,8 +9,9 @@ import ai from './ai.jsx';
 import project from './project.jsx';
 import { EXTRA as EXTRA0 } from './extra.jsx';
 import { CLOCK } from './clock.jsx';
+import { PIN } from './pin.jsx';
 
-const EXTRA = [...EXTRA0, CLOCK];
+const EXTRA = [PIN, ...EXTRA0, CLOCK];
 
 // 所有课程：路径 → 内容。顺序就是"上一篇 / 下一篇"的顺序。
 const BASE = { ...mcu, ...circuit, ...power, ...bus, ...parts, ...pcb, ...debug, ...ai, ...project };

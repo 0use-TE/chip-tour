@@ -25,6 +25,7 @@ export const TRACKS = [
     lede: 'GPIO、中断、定时器、ADC、DMA、低功耗……这些是 AI 写初始化代码时要配置的东西，配得对不对，你得看得懂。',
     items: [
       { to: '/mcu/gpio', t: 'GPIO 模式', d: '推挽、开漏、上拉、下拉、浮空' },
+      { to: '/mcu/pin-inside', t: '引脚内部', d: '寄存器怎么变成高低电平，MOS 管怎么开关' },
       { to: '/mcu/periph-inside', t: '外设底层', d: 'STM32 和 ESP32 怎么把外设接到引脚上' },
       { to: '/mcu/clock-tree', t: '时钟树', d: '外设的时钟从哪来，为什么不能随便调高' },
       { to: '/mcu/interrupt', t: '中断', d: '和轮询比，为什么不会漏' },
