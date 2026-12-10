@@ -26,6 +26,7 @@ export const TRACKS = [
     items: [
       { to: '/mcu/gpio', t: 'GPIO 模式', d: '推挽、开漏、上拉、下拉、浮空' },
       { to: '/mcu/periph-inside', t: '外设底层', d: 'STM32 和 ESP32 怎么把外设接到引脚上' },
+      { to: '/mcu/clock-tree', t: '时钟树', d: '外设的时钟从哪来，为什么不能随便调高' },
       { to: '/mcu/interrupt', t: '中断', d: '和轮询比，为什么不会漏' },
       { to: '/mcu/timer-pwm', t: '定时器和 PWM', d: 'PSC、ARR、CCR 怎么算' },
       { to: '/mcu/adc', t: 'ADC', d: '电压变数字，高电压要分压' },
