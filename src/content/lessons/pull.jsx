@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { C, Fig, Seg, Range, T, Gnd, Flow, Res } from '../../lessons/kit.jsx';
+import { C, Fig, Seg, Range, T, Flow } from '../../lessons/kit.jsx';
+import { S, Sheet, W, J, R as Rr, Btn, Vcc, Gd, Net, Note, Ic } from '../../lessons/sch.jsx';
 
 /*
  * 上拉下拉：强和弱（原版示意）
@@ -56,11 +57,11 @@ function PullFig() {
   else note = <>没有上下拉，驱动源直接决定电平：{v.toFixed(2)}V。驱动源一松手，线就悬空了。</>;
 
   // 示意图坐标
-  const nodeY = 170, xR = 240, xD = 420;
+  const nodeY = 170, xR = 200, xD = 380;
   const rStroke = pull === 'none' ? 0.15 : 1;
-  const flow = fight ? (pull === 'up' ? `M${xR} 40 V${nodeY} H${xD} V300` : `M${xD} 40 V${nodeY} H${xR} V300`) : null;
+  const flow = fight ? (pull === 'up' ? `M${xR} 60 V${nodeY} H${xD} V280` : `M${xD} 60 V${nodeY} H${xR} V280`) : null;
   // 右边：电平变化曲线
-  const gx = 640, gw = 320, gy0 = 290, gh = 110;
+  const gx = 660, gw = 290, gy0 = 290, gh = 110;
   let curve = '';
   if (tr != null) {
     const T5 = (tr / 2.2) * 5;
@@ -83,52 +84,32 @@ function PullFig() {
       </>}
       caption={note}
     >
-      <svg viewBox="0 0 1000 330">
-        <path d="M150 40 H500" stroke={C.ink} strokeWidth="1.8" />
-        <T x={140} y={44} a="end" fs={12} w={700}>3.3V</T>
-        <path d="M150 300 H500" stroke={C.ink} strokeWidth="1.8" />
-        <Gnd x={150} y={300} />
+      <Sheet w={1000} h={340} title="上拉 / 下拉" id="pl">
         {/* 上下拉电阻 */}
         <g opacity={rStroke}>
           {pull !== 'down'
-            ? <path d={`M${xR} 40 V90 M${xR} 126 V${nodeY}`} stroke={C.ink} strokeWidth="2" />
-            : <path d={`M${xR} ${nodeY} V214 M${xR} 250 V300`} stroke={C.ink} strokeWidth="2" />}
-          <Res x={xR} y={pull !== 'down' ? 108 : 232} vert v={`${rTxt(R)}Ω`} />
-          <T x={xR - 30} y={pull !== 'down' ? 112 : 236} a="end" fs={12} w={700} c={C.ctl}>{pull === 'down' ? '下拉' : '上拉'}</T>
+            ? <><Vcc x={xR} y={60} n="3V3" /><Rr x={xR} y={115} rot={90} L={55} refd={pull === 'none' ? 'R1' : 'R1 上拉'} val={`${rTxt(R)}Ω`} side={-1} /></>
+            : <><Rr x={xR} y={225} rot={90} L={55} refd="R1 下拉" val={`${rTxt(R)}Ω`} side={-1} /><Gd x={xR} y={280} /></>}
         </g>
         {/* 驱动源 */}
-        {D.v != null && (D.v > 0
-          ? <path d={`M${xD} 40 V96 M${xD} 136 V${nodeY}`} stroke={C.ink} strokeWidth="2" />
-          : <path d={`M${xD} ${nodeY} V204 M${xD} 244 V300`} stroke={C.ink} strokeWidth="2" />)}
-        {D.v != null && (
-          <g>
-            <rect x={xD - 34} y={D.v > 0 ? 96 : 204} width="68" height="40" rx="7" fill={C.acc} />
-            <T x={xD} y={D.v > 0 ? 121 : 229} fs={11.5} w={800} c="#fff">{drv === 'btn' ? '按键' : '≈40Ω'}</T>
-          </g>
-        )}
-        {D.v == null && (
-          <g opacity="0.5">
-            <path d={`M${xD} ${nodeY} V204 M${xD} 244 V300`} stroke={C.ink} strokeWidth="2" strokeDasharray="4 3" />
-            <rect x={xD - 34} y={204} width="68" height="40" rx="7" fill={C.paper} stroke={C.rule} strokeWidth="1.6" />
-            <T x={xD} y={229} fs={11.5} w={700} c={C.mute}>断开</T>
-          </g>
-        )}
-        <T x={xD + 44} y={D.v != null && D.v > 0 ? 112 : 220} a="start" fs={12} w={700} c={C.ink}>{D.n}</T>
-        <T x={xD + 44} y={D.v != null && D.v > 0 ? 130 : 238} a="start" fs={10.5} c={C.ink2}>{D.s}</T>
+        {drv === 'btn' && <><Btn x={xD} y={225} rot={90} L={55} refd="SW1" val="按下" side={1} pressed /><Gd x={xD} y={280} /></>}
+        {drv === 'pph' && <><Vcc x={xD} y={60} n="3V3" /><Rr x={xD} y={115} rot={90} L={55} refd="PMOS" val="≈40Ω" side={1} hl={C.acc} /></>}
+        {drv === 'low' && <><Rr x={xD} y={225} rot={90} L={55} refd="NMOS" val="≈40Ω" side={1} hl={C.acc} /><Gd x={xD} y={280} /></>}
+        {drv === 'none' && <g opacity="0.45"><Btn x={xD} y={225} rot={90} L={55} refd="SW1" val="断开" side={1} /><Gd x={xD} y={280} /></g>}
+        <Note x={xD + 70} y={D.v != null && D.v > 0 ? 150 : 254} fs={12} w={700} c={S.ref}>{D.n}</Note>
+        <Note x={xD + 70} y={D.v != null && D.v > 0 ? 168 : 272} fs={10.5} c={S.pin}>{D.s}</Note>
         {/* 节点和 MCU 输入 */}
-        <path d={`M${xR} ${nodeY} H530`} stroke={bad ? C.bad : C.ink} strokeWidth="2.6" />
-        <circle cx={xR} cy={nodeY} r="4" fill={C.ink} />
-        <circle cx={xD} cy={nodeY} r="4" fill={C.ink} />
-        <rect x={530} y={nodeY - 22} width="70" height="44" rx="8" fill={C.paper} stroke={C.ink} strokeWidth="1.6" />
-        <T x={565} y={nodeY - 3} fs={11.5} w={800} c={C.ink}>MCU</T>
-        <T x={565} y={nodeY + 13} fs={10.5} c={C.ink2}>输入</T>
+        <W d={`M${xR} ${nodeY} H526`} hl={bad ? C.bad : undefined} />
+        <J x={xR} y={nodeY} /><J x={xD} y={nodeY} />
+        <Net x={xR + 14} y={nodeY} n="IN" />
+        <Ic x={550} y={nodeY - 30} w={60} h={60} refd="U1" val="MCU" pins={[{ n: '输入', side: 'l', at: 30 }]} />
         {flow && <Flow d={flow} color={bad ? C.bad : C.acc} dur={I > 8e-3 ? 0.8 : 2} n={I > 8e-3 ? 6 : 3} />}
         {/* 读数 */}
-        <T x={640} y={44} a="start" fs={12.5} c={C.ink2}>线上电压</T>
-        <T x={640} y={80} a="start" fs={28} w={800} mono c={bad ? C.bad : C.ink}>{v == null ? '悬空 ?' : `${v.toFixed(2)}V`}</T>
-        <T x={830} y={44} a="start" fs={12.5} c={C.ink2}>MCU 读到</T>
-        <T x={830} y={80} a="start" fs={28} w={800} mono c={rd == null ? C.bad : C.ok}>{rd == null ? '?' : rd}</T>
-        <T x={640} y={112} a="start" fs={12.5} c={C.ink2}>{fight ? `电阻上的电流 ${iFmt(I)}` : vs != null && D.v != null ? '电阻两端同电位，几乎没有电流' : vs != null ? `漏电 1µA 在电阻上掉 ${(R * 1e-6).toFixed(3)}V` : ''}</T>
+        <T x={660} y={44} a="start" fs={12.5} c={C.ink2}>线上电压</T>
+        <T x={660} y={80} a="start" fs={28} w={800} mono c={bad ? C.bad : C.ink}>{v == null ? '悬空 ?' : `${v.toFixed(2)}V`}</T>
+        <T x={850} y={44} a="start" fs={12.5} c={C.ink2}>MCU 读到</T>
+        <T x={850} y={80} a="start" fs={28} w={800} mono c={rd == null ? C.bad : C.ok}>{rd == null ? '?' : rd}</T>
+        <T x={660} y={112} a="start" fs={12.5} c={C.ink2}>{fight ? `电阻上的电流 ${iFmt(I)}` : vs != null && D.v != null ? '电阻两端同电位，几乎没有电流' : vs != null ? `漏电 1µA 在电阻上掉 ${(R * 1e-6).toFixed(3)}V` : ''}</T>
         {tr != null && (
           <g>
             <T x={gx} y={gy0 - gh - 16} a="start" fs={12} w={700} c={C.ink}>{`没人驱动时，电平靠电阻变过来：约 ${tFmt(tr)}`}</T>
@@ -140,7 +121,7 @@ function PullFig() {
             <T x={gx} y={gy0 + 18} a="start" fs={10.5} c={C.mute}>{`时间轴：0 ~ ${tFmt((tr / 2.2) * 5)}`}</T>
           </g>
         )}
-      </svg>
+      </Sheet>
     </Fig>
   );
 }

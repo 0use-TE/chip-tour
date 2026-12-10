@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import amsSch from '../circuits/ams1117.sch.svg?url';
 import amsPcb from '../circuits/ams1117.pcb.svg?url';
 import { C, Fig, Seg, Toggle, Range, Box, T, Mark, Res, Gnd, Flow } from '../../lessons/kit.jsx';
+import { S, Sheet, W as Wr, J, R as Rs, Cap, Btn, Vcc, Gd, Net, Note, Ic, Xtal, NC } from '../../lessons/sch.jsx';
 
 /*
  * 补充的六篇："为什么要这样画"一类的问题。
@@ -61,31 +62,26 @@ function DebounceFig() {
           ? <>按下时电容经 R2 放电，时间常数 R2×C ≈ <b>{tau2.toFixed(2)}ms</b>；弹跳的几毫秒内电压来不及变到另一边，毛刺被"抹平"了。读到 <b>2 次跳变</b>，正好是一按一松。</>
           : <span className="bad">读到 {sim.edges} 次跳变。{tau2 < 0.5 ? '电容太小，时间常数比弹跳时间短，毛刺没被抹平。' : '电压变化太慢，在单一阈值附近被一点干扰来回推，输出跟着抖。打开施密特触发就好了。'}</span>}
     >
-      <svg viewBox="0 0 1000 420">
+      <Sheet w={1000} h={450} title="按键消抖" id="db">
         {/* 电路 */}
-        <g fill="none" stroke={C.ink} strokeWidth="1.6">
-          <path d="M40 66 V82 M40 118 V150" />
-          <path d="M40 150 V176 M40 206 V226" />
-          <path d="M28 176 L52 200" strokeWidth="2.2" />
-          <path d="M30 206 H50" strokeWidth="2.2" />
-          {rc ? <path d="M40 150 H70 M110 150 H140 M140 150 V186 M140 196 V214" /> : <path d="M40 150 H160" />}
-          {rc && <path d="M126 186 H154 M126 196 H154" strokeWidth="2" />}
-        </g>
-        <T x={40} y={58} fs={11} mono>3.3V</T>
-        <rect x="34" y="82" width="12" height="36" rx="2" fill={C.paper} stroke={C.ink} strokeWidth="1.5" />
-        <T x={52} y={104} a="start" fs={11}>R1 10k</T>
-        <circle cx="40" cy="150" r="3" fill={C.ink} />
-        <Gnd x={40} y={226} />
-        <T x={10} y={196} a="start" fs={11}>按键</T>
-        {rc && <>
-          <rect x="70" y="144" width="40" height="12" rx="2" fill={C.paper} stroke={C.ink} strokeWidth="1.5" />
-          <T x={90} y={138} fs={11}>R2 10k</T>
-          <circle cx="140" cy="150" r="3" fill={C.ink} />
-          <Gnd x={140} y={214} />
-          <T x={160} y={196} a="start" fs={11}>C</T>
-        </>}
-        <T x={150} y={132} a="middle" fs={11} c={C.acc} w={600}>→ MCU</T>
-        <T x={10} y={30} a="start" fs={12} c={C.ink2} w={600}>电路</T>
+        <Note x={14} y={28} fs={12} c={S.ref} w={700}>原理图</Note>
+        <Vcc x={40} y={56} n="3V3" />
+        <Rs x={40} y={92} rot={90} refd="R1" val="10k" side={1} L={36} />
+        <Wr d="M40 128 V150" />
+        <J x={40} y={150} />
+        <Wr d="M40 150 V160" />
+        <Btn x={40} y={190} rot={90} refd="SW1" side={1} />
+        <Gd x={40} y={220} />
+        {rc ? <>
+          <Wr d="M40 150 H58" />
+          <Rs x={88} y={150} refd="R2" val="10k" L={30} />
+          <Wr d="M118 150 H176" />
+          <J x={140} y={150} />
+          <Wr d="M140 150 V168" />
+          <Cap x={140} y={188} rot={90} refd="C1" val={cn >= 1000 ? '1µF' : `${cn}nF`} side={1} />
+          <Gd x={140} y={208} />
+        </> : <Wr d="M40 150 H176" />}
+        <Note x={192} y={140} a="end" fs={10.5} c="#0e6f75" w={700}>KEY → MCU</Note>
         {/* 三条波形 */}
         {[['触点（按键本身）', sim.raw, C.ink2], ['MCU 引脚上的电压', sim.ana, C.acc], ['单片机读到的值', sim.dig, ok ? C.ok : C.bad]].map(([t, pts, col], i) => {
           const y0 = 20 + i * 130;
@@ -100,9 +96,9 @@ function DebounceFig() {
             </g>
           );
         })}
-        <T x={X0} y={412} a="start" fs={10.5}>0</T>
-        <T x={X0 + W} y={412} a="end" fs={10.5}>30ms（阈值是示意值，具体看芯片手册的 VIH / VIL）</T>
-      </svg>
+        <T x={X0} y={404} a="start" fs={10.5}>0</T>
+        <T x={X0 + W - 220} y={404} a="end" fs={10.5}>30ms（阈值是示意值，具体看芯片手册的 VIH / VIL）</T>
+      </Sheet>
     </Fig>
   );
 }
@@ -222,54 +218,54 @@ function CrystalFig() {
           ? <>有源晶振里面自己振，直接输出方波：<b>不需要那两个电容</b>，输出接芯片的 OSC_IN（或手册说的外部时钟输入脚）。STM32 要在时钟配置里选"外部时钟旁路（Bypass）"模式。比无源晶振贵、耗电多一点。</>
           : <>不画晶振，用芯片内部的 RC 振荡器：省元件、启动快，但精度一般只有 1% 左右，还会随温度漂。闪灯、读按键、普通定时够用；<b>USB、CAN、高波特率串口、无线</b>一般都要外部晶振。</>}
     >
-      <svg viewBox="0 0 1000 320">
-        <rect x="60" y="30" width="300" height="250" rx="12" fill={C.dark} />
-        <T x={210} y={56} c="#d8d2c4" fs={12}>MCU</T>
-        {kind !== 'rc' && <>
-          <T x={352} y={112} a="end" c="#f6f1e6" fs={12} mono>OSC_IN</T>
-          <T x={352} y={212} a="end" c="#f6f1e6" fs={12} mono>OSC_OUT</T>
-          <path d="M360 108 H400 M360 208 H400" stroke={C.ink} strokeWidth="2" />
-        </>}
+      <Sheet w={1000} h={320} title="晶振电路" id="xt">
+        <Ic x={60} y={40} w={260} h={230} refd="U1" val="STM32F103C8T6" pins={kind === 'rc' ? [] : [{ n: 'OSC_IN', no: 5, side: 'r', at: 68 }, { n: 'OSC_OUT', no: 6, side: 'r', at: 168 }]} />
         {kind === 'xtal' && <g>
-          {/* 芯片里面的反相放大器 */}
-          <path d="M250 140 L290 158 L250 176 Z" fill="none" stroke="#d8d2c4" strokeWidth="1.5" />
-          <circle cx="294" cy="158" r="4" fill="none" stroke="#d8d2c4" strokeWidth="1.5" />
-          <path d="M360 108 H320 V140 L250 140 M298 158 H330 V208 H360" stroke="#8f887a" strokeWidth="1.2" fill="none" />
-          <T x={200} y={230} c="#b9b1a0" fs={11}>芯片内部：反相放大器</T>
-          {/* 晶振 */}
-          <path d="M400 108 H520 V136 M520 180 V208 H400" stroke={C.ink} strokeWidth="2" fill="none" />
-          <rect x="504" y="142" width="32" height="32" rx="3" fill={C.paper} stroke={C.ink} strokeWidth="1.8" />
-          <path d="M498 140 H542 M498 176 H542" stroke={C.ink} strokeWidth="2.4" />
-          <T x={552} y={162} a="start" fs={12} w={600}>晶振 CL={cl}pF</T>
-          {/* 两个电容 */}
+          {/* 芯片里面的反相放大器（示意） */}
+          <path d="M250 140 L290 158 L250 176 Z" fill="none" stroke={S.pin} strokeWidth="1.4" />
+          <circle cx="294" cy="158" r="4" fill="none" stroke={S.pin} strokeWidth="1.4" />
+          <path d="M248 108 H230 V158 H250 M298 158 H306 V208 H248" stroke={S.pin} strokeWidth="1.2" fill="none" strokeDasharray="4 3" />
+          <Note x={190} y={236} a="middle" fs={10.5} c={S.pin}>芯片内部：反相放大器</Note>
+          <Wr d="M344 108 H520 V134" />
+          <Wr d="M344 208 H520 V182" />
+          <Xtal x={520} y={158} rot={90} refd="Y1" val={`8MHz CL=${cl}pF`} side={1} />
           {[108, 208].map((y, i) => (
             <g key={y}>
-              <path d={`M460 ${y} V${y + 22} M446 ${y + 22} H474 M446 ${y + 30} H474 M460 ${y + 30} V${y + 42}`} stroke={bad ? C.bad : C.acc} strokeWidth="1.8" />
-              <Gnd x={460} y={y + 42} />
-              <T x={444} y={y + 30} a="end" fs={12} c={bad ? C.bad : C.acc} w={700}>C{i + 1} {bad ? '?' : `${pick}pF`}</T>
+              <J x={440} y={y} />
+              <Wr d={`M440 ${y} V${y + 12}`} hl={bad ? C.bad : undefined} />
+              <Cap x={440} y={y + 32} rot={90} refd={`C${i + 1}`} val={bad ? '?' : `${pick}pF`} side={-1} hl={bad ? C.bad : undefined} />
+              <Gd x={440} y={y + 52} />
             </g>
           ))}
-          <T x={710} y={70} a="start" fs={13} c={C.ink2} w={600}>为什么要这两个电容</T>
-          {['芯片里的反相放大器转 180°，', '晶振加两个电容再转 180°，', '一圈正好 360°，就振起来了。', '两个电容还决定晶振实际振在哪个频率：', '要凑出晶振手册要求的负载电容 CL。'].map((t, i) => <T key={t} x={710} y={98 + i * 22} a="start" fs={12} c={C.ink}>{t}</T>)}
+          <Note x={680} y={70} fs={13} c={S.ref} w={700}>为什么要这两个电容</Note>
+          {['芯片里的反相放大器转 180°，', 'Y1 加 C1、C2 再转 180°，', '一圈正好 360°，就振起来了。', '两个电容还决定晶振实际振在哪个频率：', '要凑出晶振手册要求的负载电容 CL。'].map((t, i) => <Note key={t} x={680} y={98 + i * 22} fs={12}>{t}</Note>)}
         </g>}
         {kind === 'osc' && <g>
-          <path d="M400 108 H520" stroke={C.ink} strokeWidth="2" />
-          <Box x={520} y={70} w={150} h={90} label="有源晶振" sub="VCC GND OUT EN" />
-          <T x={545} y={190} a="start" fs={12}>OSC_OUT 悬空（或按手册）</T>
-          <path d="M595 70 V44 H700" stroke={C.ink} strokeWidth="1.5" fill="none" /><T x={705} y={48} a="start" fs={11}>3.3V，加 100nF 去耦</T>
-          <path d="M595 160 V176" stroke={C.ink} strokeWidth="1.5" />
-          <Flow d="M520 108 H400" n={3} dur={1} />
-          <Mark x={760} y={115} ok /><T x={780} y={120} a="start" fs={13} c={C.ok} w={600}>不需要负载电容</T>
+          <Wr d="M344 108 H536" />
+          <NC x={344} y={208} />
+          <Note x={356} y={234} fs={11}>OSC_OUT 悬空（按手册）</Note>
+          <Ic x={560} y={70} w={110} h={90} refd="X1" val="" pins={[{ n: 'OUT', no: 3, side: 'l', at: 38 }, { n: 'EN', no: 1, side: 'l', at: 70 }, { n: 'VCC', no: 4, side: 't', at: 55 }, { n: 'GND', no: 2, side: 'b', at: 55 }]} />
+          <Note x={615} y={128} a="middle" fs={10.5} c={S.val}>有源晶振</Note>
+          <Note x={615} y={142} a="middle" fs={10.5} c={S.val}>8MHz</Note>
+          <Wr d="M536 140 H500 V132" />
+          <Vcc x={500} y={132} n="3V3" />
+          <Wr d="M615 46 V36 H720 V58" />
+          <Vcc x={615} y={36} n="3V3" />
+          <Cap x={720} y={78} rot={90} refd="C3" val="100nF" side={1} />
+          <Gd x={720} y={98} />
+          <Gd x={615} y={184} />
+          <Flow d="M536 108 H344" n={3} dur={1} />
+          <Mark x={790} y={190} ok /><T x={810} y={195} a="start" fs={13} c={C.ok} w={600}>不需要负载电容</T>
         </g>}
         {kind === 'rc' && <g>
-          <rect x="140" y="110" width="140" height="60" rx="8" fill="#3a372f" stroke="#7fe3ea" />
-          <T x={210} y={138} c="#f6f1e6" fs={13} w={700}>内部 RC</T>
-          <T x={210} y={156} c="#d8d2c4" fs={11}>精度约 1%</T>
-          <T x={500} y={130} a="start" fs={13} w={600}>外面什么都不用画</T>
-          <T x={500} y={156} a="start" fs={12}>STM32 叫 HSI（8MHz），PY32 是内部 24MHz</T>
-          <T x={500} y={180} a="start" fs={12}>模组（比如 ESP32-WROOM）里已经带了晶振，也不用画</T>
+          <rect x="120" y="110" width="140" height="60" rx="6" fill="none" stroke={S.pin} strokeDasharray="4 3" />
+          <Note x={190} y={138} a="middle" fs={13} w={700} c={S.ref}>内部 RC</Note>
+          <Note x={190} y={156} a="middle" fs={11} c={S.pin}>精度约 1%</Note>
+          <Note x={420} y={130} fs={13} w={700} c={S.ref}>外面什么都不用画</Note>
+          <Note x={420} y={156} fs={12}>STM32 叫 HSI（8MHz），PY32 是内部 24MHz</Note>
+          <Note x={420} y={180} fs={12}>模组（比如 ESP32-WROOM）里已经带了晶振，也不用画</Note>
         </g>}
-      </svg>
+      </Sheet>
     </Fig>
   );
 }

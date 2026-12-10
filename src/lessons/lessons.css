@@ -320,3 +320,9 @@
 
 /* 时钟树：芯片切换 */
 .clk-switch { margin-bottom: 10px; }
+/* EDA 风格原理图 */
+svg.sch { display: block; width: 100%; height: auto; border-radius: 6px; }
+.sch-spin { animation: sch-spin 1.2s linear infinite; }
+@keyframes sch-spin { to { transform: rotate(360deg); } }
+.sch-hot { cursor: pointer; }
+.sch-hot:hover rect.sch-ring { stroke: #0e6f75; }

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Card, Col, Row, Slider, Space, Switch, Tag, Typography } from 'antd';
 import { PlayCircleOutlined, ApiOutlined } from '@ant-design/icons';
 import PageHead from '../components/PageHead.jsx';
+import { Sheet, W as Wr, J, R as Rs, Cap, Btn, Npn, Vcc, Gd, Ic } from '../lessons/sch.jsx';
 
 const VDD = 3.3;
 const VTH = 0.75 * VDD; // EN 高电平阈值（简化：0.75·VDD）
@@ -89,118 +90,75 @@ function useLiveSim(capUF) {
    ========================================================= */
 const lv = (v) => (v ? 'var(--hi)' : 'var(--lo)');
 
-function Npn({ x, y, on, label, flip = false }) {
-  // base on the left at (x-18, y); collector up-right; emitter down-right (or flipped)
-  const c = on ? 'var(--blue)' : 'var(--ink-3)';
-  return (
-    <g>
-      <circle cx={x} cy={y} r="22" fill={on ? 'color-mix(in srgb, var(--blue) 14%, var(--paper))' : 'var(--paper)'} stroke={c} strokeWidth={on ? 2.2 : 1.4} />
-      <line x1={x - 8} y1={y - 13} x2={x - 8} y2={y + 13} stroke={c} strokeWidth="3" />
-      <line x1={x - 8} y1={y - 5} x2={x + 12} y2={y - 18} stroke={c} strokeWidth="1.8" />
-      <line x1={x - 8} y1={y + 5} x2={x + 12} y2={y + 18} stroke={c} strokeWidth="1.8" />
-      <path d={`M${x + 12} ${y + 18} l-8 -1 l4 -6 z`} fill={c} />
-      <text x={x - 30} y={y - 26} fontSize="13" fontWeight="700" fill={on ? 'var(--blue)' : 'var(--ink)'}>{label}</text>
-      <text x={x + 28} y={y + 4} fontSize="11" fontWeight="700" fill={on ? 'var(--blue)' : 'var(--ink-3)'}>{on ? '导通' : '截止'}</text>
-      {flip && null}
-    </g>
-  );
-}
-function Res({ x, y, vertical = false, label }) {
-  return vertical
-    ? <g><rect x={x - 6} y={y} width="12" height="34" rx="2" fill="var(--paper)" stroke="var(--ink-2)" strokeWidth="1.4" /><text x={x + 12} y={y + 21} fontSize="10.5" fill="var(--ink-3)">{label}</text></g>
-    : <g><rect x={x} y={y - 6} width="34" height="12" rx="2" fill="var(--paper)" stroke="var(--ink-2)" strokeWidth="1.4" /><text x={x + 17} y={y - 11} fontSize="10.5" textAnchor="middle" fill="var(--ink-3)">{label}</text></g>;
-}
-function Gnd({ x, y }) {
-  return <g stroke="var(--ink-2)" strokeWidth="1.6"><line x1={x - 9} y1={y} x2={x + 9} y2={y} /><line x1={x - 6} y1={y + 4} x2={x + 6} y2={y + 4} /><line x1={x - 3} y1={y + 8} x2={x + 3} y2={y + 8} /></g>;
-}
-function PushBtn({ x, y, pressed, label, onDown, onUp }) {
-  return (
-    <g style={{ cursor: 'pointer' }} onPointerDown={onDown} onPointerUp={onUp} onPointerLeave={onUp}>
-      <rect x={x - 26} y={y - 4} width="52" height="56" fill="transparent" />
-      <line x1={x} y1={y} x2={x} y2={y + 10} stroke="var(--ink-2)" strokeWidth="1.6" />
-      <line x1={x} y1={y + 36} x2={x} y2={y + 46} stroke="var(--ink-2)" strokeWidth="1.6" />
-      <circle cx={x} cy={y + 12} r="2.5" fill="var(--ink-2)" /><circle cx={x} cy={y + 34} r="2.5" fill="var(--ink-2)" />
-      <line x1={pressed ? x - 2 : x - 10} y1={pressed ? y + 13 : y + 10} x2={pressed ? x - 2 : x - 10} y2={pressed ? y + 33 : y + 36}
-        stroke={pressed ? 'var(--red)' : 'var(--ink-2)'} strokeWidth="2.4" />
-      <line x1={pressed ? x - 2 : x - 10} y1={y + 23} x2={x - 20} y2={y + 23} stroke={pressed ? 'var(--red)' : 'var(--ink-2)'} strokeWidth="1.6" />
-      <text x={x + 8} y={y + 27} fontSize="12" fontWeight="700" fill={pressed ? 'var(--red)' : 'var(--ink)'}>{label}</text>
-    </g>
-  );
+function Hold({ onDown, onUp, children }) {
+  return <g style={{ cursor: 'pointer' }} onPointerDown={onDown} onPointerUp={onUp} onPointerLeave={onUp}>{children}</g>;
 }
 
 function Schematic({ s, api }) {
   const en = s.vEn >= VTH ? 1 : 0;
-  const wire = (d, v, w = 2) => <path d={d} fill="none" stroke={lv(v)} strokeWidth={w} strokeLinejoin="round" />;
-  const dot = (x, y, v) => <circle cx={x} cy={y} r="3.5" fill={lv(v)} />;
   const enPct = Math.max(0, Math.min(1, s.vEn / VDD));
   const modeTxt = { reset: '复位中', run: '运行 Flash 程序', download: '下载模式' }[s.mode];
   const modeCol = { reset: 'var(--red)', run: 'var(--green)', download: 'var(--amber)' }[s.mode];
+  const q = (on) => (on ? 'var(--blue)' : undefined);
   return (
-    <svg viewBox="0 0 800 400" className="svg-text">
-      {/* CH340 */}
-      <rect x="20" y="50" width="120" height="290" rx="8" fill="var(--paper)" stroke="var(--line-2)" strokeWidth="1.5" />
-      <text x="80" y="76" textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--ink)">CH340C</text>
-      <text x="80" y="94" textAnchor="middle" fontSize="11" fill="var(--ink-3)">USB 转串口</text>
-      <text x="132" y="114" textAnchor="end" fontSize="12" fontWeight="700" fill={lv(s.dtr)} fontFamily="JetBrains Mono, monospace">DTR#</text>
-      <text x="132" y="274" textAnchor="end" fontSize="12" fontWeight="700" fill={lv(s.rts)} fontFamily="JetBrains Mono, monospace">RTS#</text>
-      <text x="132" y="320" textAnchor="end" fontSize="11" fill="var(--ink-3)" fontFamily="JetBrains Mono, monospace">TXD/RXD</text>
+    <Sheet w={800} h={450} title="自动下载电路" id="ar">
+      <g transform="translate(0 24)">
+        <Ic x={30} y={60} w={110} h={280} refd="U1" val="CH340C（USB 转串口）" pins={[{ n: 'DTR#', side: 'r', at: 50, hl: lv(s.dtr) }, { n: 'RTS#', side: 'r', at: 210, hl: lv(s.rts) }, { n: 'TXD/RXD', side: 'r', at: 250 }]} />
 
-      {/* DTR net: CH340 → R1 → Q1 base ; → Q2 emitter */}
-      {wire('M140 110 H246', s.dtr)}{wire('M280 110 H332', s.dtr)}
-      {wire('M200 110 V352 H362 V288', s.dtr)}
-      {dot(200, 110, s.dtr)}
-      <Res x={246} y={110} label="10kΩ" />
-      {/* RTS net: CH340 → R2 → Q2 base ; → Q1 emitter */}
-      {wire('M140 270 H246', s.rts)}{wire('M280 270 H332', s.rts)}
-      {wire('M230 270 V180 H362 V128', s.rts)}
-      {dot(230, 270, s.rts)}
-      <Res x={246} y={270} label="10kΩ" />
+        {/* DTR 网络：R1 → Q1 基极；同时接 Q2 发射极 */}
+        <Wr d="M164 110 H232" hl={lv(s.dtr)} />
+        <Rs x={262} y={110} refd="R1" val="10k" />
+        <Wr d="M292 110 H322" hl={lv(s.dtr)} />
+        <Wr d="M200 110 V372 H362 V300" hl={lv(s.dtr)} />
+        <J x={200} y={110} hl={lv(s.dtr)} />
+        {/* RTS 网络：R2 → Q2 基极；同时接 Q1 发射极 */}
+        <Wr d="M164 270 H232" hl={lv(s.rts)} />
+        <Rs x={262} y={270} refd="R2" val="10k" />
+        <Wr d="M292 270 H322" hl={lv(s.rts)} />
+        <Wr d="M220 270 V170 H362 V140" hl={lv(s.rts)} />
+        <J x={220} y={270} hl={lv(s.rts)} />
 
-      <Npn x={350} y={110} on={s.q1} label="Q1" />
-      <Npn x={350} y={270} on={s.q2} label="Q2" />
+        <Npn x={352} y={110} refd="Q1" val={s.q1 ? '导通' : '截止'} hl={q(s.q1)} />
+        <Npn x={352} y={270} refd="Q2" val={s.q2 ? '导通' : '截止'} hl={q(s.q2)} />
 
-      {/* EN net */}
-      {wire('M362 92 V70 H640', en, 2.4)}
-      <line x1="470" y1="22" x2="470" y2="36" stroke="var(--ink-2)" strokeWidth="1.6" />
-      <text x="470" y="18" textAnchor="middle" fontSize="11" fill="var(--ink-3)">3V3</text>
-      <Res x={470} y={36} vertical label="10kΩ" />
-      {wire('M470 70 V70', en)}
-      {dot(470, 70, en)}
-      {/* capacitor */}
-      {dot(525, 70, en)}
-      <line x1="525" y1="70" x2="525" y2="98" stroke={lv(en)} strokeWidth="2" />
-      <line x1="510" y1="98" x2="540" y2="98" stroke="var(--ink-2)" strokeWidth="2.4" />
-      <line x1="510" y1="106" x2="540" y2="106" stroke="var(--ink-2)" strokeWidth="2.4" />
-      <line x1="525" y1="106" x2="525" y2="124" stroke="var(--ink-2)" strokeWidth="1.6" />
-      <Gnd x={525} y={124} />
-      <text x="546" y="106" fontSize="10.5" fill="var(--ink-3)">C_EN</text>
-      {/* EN button */}
-      {dot(590, 70, en)}
-      <PushBtn x={590} y={70} pressed={s.enBtn} label="EN" onDown={() => api.set({ enBtn: true })} onUp={() => s.enBtn && api.set({ enBtn: false })} />
-      <Gnd x={590} y={116} />
-      <text x="420" y="64" fontSize="12" fontWeight="700" fill={lv(en)} fontFamily="JetBrains Mono, monospace">EN {s.vEn.toFixed(2)}V</text>
+        {/* EN 网络 */}
+        <Wr d="M362 80 V70 H616" hl={lv(en)} />
+        <Vcc x={470} y={18} n="3V3" />
+        <Rs x={470} y={44} rot={90} L={26} refd="R3" val="10k" side={-1} />
+        <J x={470} y={70} hl={lv(en)} />
+        <J x={505} y={70} hl={lv(en)} />
+        <Wr d="M505 70 V74" hl={lv(en)} />
+        <Cap x={505} y={94} rot={90} refd="C1" val="C_EN" side={-1} />
+        <Gd x={505} y={114} />
+        <J x={585} y={70} hl={lv(en)} />
+        <Hold onDown={() => api.set({ enBtn: true })} onUp={() => s.enBtn && api.set({ enBtn: false })}>
+          <rect x="560" y="70" width="50" height="62" fill="transparent" />
+          <Btn x={585} y={100} rot={90} refd="SW1" val="EN" side={-1} pressed={s.enBtn} hl={s.enBtn ? 'var(--red)' : undefined} />
+        </Hold>
+        <Gd x={585} y={130} />
+        <text x="380" y="62" fontSize="12" fontWeight="700" fill={lv(en)} fontFamily="JetBrains Mono, monospace">EN {s.vEn.toFixed(2)}V</text>
 
-      {/* GPIO0 net */}
-      {wire('M362 252 V236 H430 V300 H640', s.gpio0, 2.4)}
-      {dot(590, 300, s.gpio0)}
-      <PushBtn x={590} y={300} pressed={s.bootBtn} label="BOOT" onDown={() => api.set({ bootBtn: true })} onUp={() => s.bootBtn && api.set({ bootBtn: false })} />
-      <Gnd x={590} y={346} />
-      <text x="440" y="294" fontSize="12" fontWeight="700" fill={lv(s.gpio0)} fontFamily="JetBrains Mono, monospace">GPIO0 = {s.gpio0}</text>
+        {/* GPIO0 网络 */}
+        <Wr d="M362 240 V230 H430 V300 H616" hl={lv(s.gpio0)} />
+        <J x={585} y={300} hl={lv(s.gpio0)} />
+        <Hold onDown={() => api.set({ bootBtn: true })} onUp={() => s.bootBtn && api.set({ bootBtn: false })}>
+          <rect x="560" y="300" width="50" height="62" fill="transparent" />
+          <Btn x={585} y={330} rot={90} refd="SW2" val="BOOT" side={-1} pressed={s.bootBtn} hl={s.bootBtn ? 'var(--red)' : undefined} />
+        </Hold>
+        <Gd x={585} y={360} />
+        <text x="440" y="292" fontSize="12" fontWeight="700" fill={lv(s.gpio0)} fontFamily="JetBrains Mono, monospace">GPIO0 = {s.gpio0}</text>
 
-      {/* ESP32 */}
-      <rect x="640" y="30" width="140" height="340" rx="10" fill="var(--chip-fill)" stroke="var(--chip-line)" strokeWidth="1.6" />
-      <text x="710" y="58" textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--ink)">ESP32</text>
-      <text x="650" y="74" fontSize="11" fill="var(--ink-2)" fontFamily="JetBrains Mono, monospace">EN</text>
-      <text x="650" y="304" fontSize="11" fill="var(--ink-2)" fontFamily="JetBrains Mono, monospace">GPIO0</text>
-      {/* EN voltage bar */}
-      <rect x="700" y="100" width="22" height="140" rx="4" fill="var(--paper)" stroke="var(--line-2)" />
-      <rect x="700" y={100 + 140 * (1 - enPct)} width="22" height={140 * enPct} rx="4" fill={en ? 'var(--hi)' : 'var(--lo)'} opacity=".75" />
-      <line x1="694" x2="728" y1={100 + 140 * (1 - VTH / VDD)} y2={100 + 140 * (1 - VTH / VDD)} stroke="var(--ink)" strokeDasharray="3 2" />
-      <text x="732" y={104 + 140 * (1 - VTH / VDD)} fontSize="10" fill="var(--ink-3)">阈值</text>
-      <text x="711" y="256" textAnchor="middle" fontSize="10.5" fill="var(--ink-3)">V(EN)</text>
-      <rect x="652" y="320" width="116" height="34" rx="6" fill={`color-mix(in srgb, ${modeCol} 14%, var(--paper))`} stroke={modeCol} strokeWidth="1.6" />
-      <text x="710" y="342" textAnchor="middle" fontSize="13" fontWeight="700" fill={modeCol}>{modeTxt}</text>
-    </svg>
+        {/* ESP32 */}
+        <Ic x={640} y={40} w={140} h={330} refd="U2" val="ESP32" pins={[{ n: 'EN', side: 'l', at: 30 }, { n: 'GPIO0', side: 'l', at: 260 }]} />
+        <rect x="700" y="100" width="22" height="140" rx="4" fill="var(--paper)" stroke="var(--line-2)" />
+        <rect x="700" y={100 + 140 * (1 - enPct)} width="22" height={140 * enPct} rx="4" fill={en ? 'var(--hi)' : 'var(--lo)'} opacity=".75" />
+        <line x1="694" x2="728" y1={100 + 140 * (1 - VTH / VDD)} y2={100 + 140 * (1 - VTH / VDD)} stroke="var(--ink)" strokeDasharray="3 2" />
+        <text x="732" y={104 + 140 * (1 - VTH / VDD)} fontSize="10" fill="var(--ink-3)">阈值</text>
+        <text x="711" y="256" textAnchor="middle" fontSize="10.5" fill="var(--ink-3)">V(EN)</text>
+        <rect x="652" y="318" width="116" height="34" rx="6" fill={`color-mix(in srgb, ${modeCol} 14%, var(--paper))`} stroke={modeCol} strokeWidth="1.6" />
+        <text x="710" y="340" textAnchor="middle" fontSize="13" fontWeight="700" fill={modeCol}>{modeTxt}</text>
+      </g>
+    </Sheet>
   );
 }
 

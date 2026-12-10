@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { C, Fig, Seg, Toggle, Range, Box, Mark, T, Res, Gnd, Flow, Meter } from '../../lessons/kit.jsx';
+import { S, Sheet, W, J, R, Cap, D, Btn, Mos, Vcc, Gd, Net, Note, Ic, F, Motor, Batt, Probe } from '../../lessons/sch.jsx';
 
 /* =========================================================
  * 2. 复位和晶振
@@ -8,33 +9,46 @@ function ResetFig() {
   const [cap, setCap] = useState(1);
   const [press, setPress] = useState(false);
   const tau = 10 * cap; // R = 10kΩ → τ = 10ms × C(µF)
-  const X0 = 50, X1 = 470, Y0 = 210, Y1 = 60, Tmax = 60;
+  const X0 = 290, X1 = 500, Y0 = 200, Y1 = 70, Tmax = 60;
   const px = (t) => X0 + (t / Tmax) * (X1 - X0);
   const py = (v) => Y0 - (v / 3.3) * (Y0 - Y1);
   let d = `M${px(0)} ${py(0)}`;
   for (let t = 0; t <= Tmax; t += 0.5) d += ` L${px(t)} ${py(press ? 0 : 3.3 * (1 - Math.exp(-t / tau)))}`;
   const tTh = -tau * Math.log(1 - 0.75);
+  const en = press ? C.bad : undefined;
   return (
     <Fig
       controls={<>
         <Seg label="复位电容" value={cap} onChange={setCap} options={[[0.1, '0.1µF'], [1, '1µF'], [4.7, '4.7µF']]} />
         <Toggle on={press} onChange={setPress}>按住复位键</Toggle>
       </>}
-      caption={press ? <>按住复位键 → EN 被直接拉到 0V，芯片一直停着。<b>松开才会重新启动</b>，这就是"重启"。</> : <>上电后 EN 慢慢升高，越过阈值（约 75%）芯片才开始运行，这次用了 <b>{tTh.toFixed(1)}ms</b>。电容越大，等得越久；电容太小，电源还没稳定芯片就开跑了，可能启动失败。</>}
+      caption={press ? <>按住 SW1 → EN 被直接接到 GND，芯片一直停着。<b>松开才会重新启动</b>，这就是"重启"。</> : <>上电后 C1 经 R1 慢慢充电，EN 慢慢升高，越过阈值（约 75%）芯片才开始运行，这次用了 <b>{tTh.toFixed(1)}ms</b>。电容越大，等得越久；电容太小，电源还没稳定芯片就开跑了，可能启动失败。</>}
     >
-      <svg viewBox="0 0 520 260">
-        <T x={20} y={30} a="start" c={C.ink} w={600} fs={14}>EN 引脚电压（上电后）</T>
-        <line x1={X0} x2={X1} y1={Y0} y2={Y0} stroke={C.rule} />
-        <line x1={X0} x2={X0} y1={Y1 - 10} y2={Y0} stroke={C.rule} />
+      <Sheet w={520} h={280} title="复位电路" id="rst">
+        <Vcc x={60} y={46} n="3V3" />
+        <R x={60} y={80} rot={90} refd="R1" val="10k" side={-1} L={34} />
+        <W d="M60 114 V130" hl={en} />
+        <Cap x={60} y={170} rot={90} refd="C1" val={`${cap}µF`} side={-1} hl={en} />
+        <W d="M60 130 V150" hl={en} />
+        <Gd x={60} y={190} />
+        <W d="M60 130 H150" hl={en} />
+        <J x={60} y={130} hl={en} /><J x={120} y={130} hl={en} />
+        <W d="M120 130 V140" hl={en} />
+        <Btn x={120} y={170} rot={90} refd="SW1" val="复位" side={1} pressed={press} hl={en} />
+        <Gd x={120} y={200} />
+        <Net x={78} y={130} n="EN" hl={en} />
+        <Ic x={174} y={100} w={70} h={64} refd="U1" val="ESP32" pins={[{ n: 'EN', no: 3, side: 'l', at: 30 }]} />
+        <Note x={290} y={40} c={S.ref} w={700} fs={12.5}>示波器：EN 引脚电压（上电后）</Note>
+        <line x1={X0} x2={X1} y1={Y0} y2={Y0} stroke={S.border} />
+        <line x1={X0} x2={X0} y1={Y1 - 10} y2={Y0} stroke={S.border} />
         <line x1={X0} x2={X1} y1={py(3.3 * 0.75)} y2={py(3.3 * 0.75)} stroke={C.ctl} strokeDasharray="5 4" />
-        <T x={X1} y={py(3.3 * 0.75) - 6} a="end" c={C.ctl} fs={11}>阈值：过了这条线芯片才启动</T>
-        <path d={d} fill="none" stroke={press ? C.bad : C.acc} strokeWidth="3" />
-        {!press && tTh < Tmax && <><circle cx={px(tTh)} cy={py(3.3 * 0.75)} r="6" fill={C.acc} /><T x={px(tTh)} y={Y0 + 18} c={C.acc} w={700}>{tTh.toFixed(1)}ms</T></>}
-        <T x={X0 - 8} y={Y1 + 4} a="end" fs={11}>3.3V</T>
-        <T x={X0 - 8} y={Y0 + 4} a="end" fs={11}>0V</T>
-        <T x={X1} y={Y0 + 34} a="end" fs={11}>时间 →（{Tmax}ms）</T>
-        <T x={270} y={250} fs={11.5}>10kΩ 电阻 + 电容 = 一个"慢慢松开"的复位</T>
-      </svg>
+        <T x={X1} y={py(3.3 * 0.75) - 6} a="end" c={C.ctl} fs={10.5}>阈值：过了才启动</T>
+        <path d={d} fill="none" stroke={press ? C.bad : '#0e6f75'} strokeWidth="2.6" />
+        {!press && tTh < Tmax && <><circle cx={px(tTh)} cy={py(3.3 * 0.75)} r="5" fill="#0e6f75" /><T x={px(tTh)} y={Y0 + 16} c="#0e6f75" w={700} fs={11}>{tTh.toFixed(1)}ms</T></>}
+        <T x={X0 - 6} y={Y1 + 4} a="end" fs={10.5}>3.3V</T>
+        <T x={X0 - 6} y={Y0 + 4} a="end" fs={10.5}>0V</T>
+        <T x={X1} y={Y0 + 34} a="end" fs={10.5}>时间 →（{Tmax}ms）</T>
+      </Sheet>
     </Fig>
   );
 }
@@ -82,29 +96,27 @@ function LedFig() {
   const over = mA > 20;
   const glow = Math.min(1, mA / 15);
   const color = vf < 2.5 ? '#ff4a3d' : '#3d7bff';
+  const hl = over ? C.bad : '#0e6f75';
   return (
     <Fig
       controls={<>
         <Seg label="颜色" value={vf} onChange={setVf} options={[[2.0, '红'], [3.0, '蓝 / 白']]} />
-        <Range label="电阻" min={0} max={2000} step={10} value={r} onChange={(v) => setR(Math.max(10, v))} fmt={(v) => `${v}Ω`} />
+        <Range label="电阻 R1" min={0} max={2000} step={10} value={r} onChange={(v) => setR(Math.max(10, v))} fmt={(v) => `${v}Ω`} />
       </>}
-      caption={over ? <span className="bad">电流 {mA.toFixed(0)}mA，太大了！LED 和引脚都可能烧坏。电阻不能省。</span> : <>电流 = (3.3V − LED 压降 {vf}V) ÷ {r}Ω ≈ <b>{mA.toFixed(1)}mA</b>。{mA < 2 ? '电流太小，灯会很暗。' : '5~10mA 就够亮了，220Ω~1kΩ 都常用。'}{vf >= 2.9 && ' 蓝灯白灯压降大，3.3V 下本来就不太亮。'}</>}
+      caption={over ? <span className="bad">电流 {mA.toFixed(0)}mA，太大了！LED 和引脚都可能烧坏。R1 不能省。</span> : <>电流 = (3.3V − LED 压降 {vf}V) ÷ {r}Ω ≈ <b>{mA.toFixed(1)}mA</b>。{mA < 2 ? '电流太小，灯会很暗。' : '5~10mA 就够亮了，220Ω~1kΩ 都常用。'}{vf >= 2.9 && ' 蓝灯白灯压降大，3.3V 下本来就不太亮。'}</>}
     >
-      <svg viewBox="0 0 520 240">
-        <Box x={20} y={70} w={100} h={70} label="GPIO" sub="输出 3.3V" dark />
-        <path d="M120 105 H190 M250 105 H310" stroke={C.ink} strokeWidth="2" />
-        <Res x={220} y={105} v={`${r}Ω`} />
-        <g transform="translate(330 105)">
-          <circle r="34" fill={color} opacity={glow * 0.35} />
-          <path d="M-14 -16 L14 0 L-14 16 Z" fill={over ? C.bad : color} opacity={0.35 + glow * 0.65} />
-          <line x1="14" x2="14" y1="-16" y2="16" stroke={C.ink} strokeWidth="2.4" />
-          {glow > 0.2 && <path d="M2 -26 l8 -12 M12 -22 l10 -10" stroke={color} strokeWidth="2" />}
-        </g>
-        <path d="M344 105 H420 V150" stroke={C.ink} strokeWidth="2" fill="none" />
-        <Gnd x={420} y={150} />
-        <Flow d="M120 105 H420 V150" color={over ? C.bad : C.acc} n={Math.max(1, Math.round(mA / 4))} dur={Math.max(0.6, 3 - mA / 10)} r={3.5} />
-        <Meter x={40} y={200} w={330} value={+mA.toFixed(1)} max={40} warn={20} label="电流（超过 20mA 就危险）" unit="mA" />
-      </svg>
+      <Sheet w={520} h={250} title="LED 限流" id="led">
+        <Ic x={30} y={50} w={80} h={70} refd="U1" val="MCU" pins={[{ n: 'PB5', no: 41, side: 'r', at: 35 }]} />
+        <W d="M134 85 H170" hl={hl} />
+        <R x={200} y={85} refd="R1" val={`${r}Ω`} hl={hl} />
+        <W d="M230 85 H262" hl={hl} />
+        <circle cx="288" cy="85" r="28" fill={color} opacity={glow * 0.28} />
+        <D x={288} y={85} kind="led" refd="D1" val={vf < 2.5 ? '红色 LED' : '蓝 / 白 LED'} glow={glow > 0.15 ? color : undefined} hl={hl} />
+        <W d="M314 85 H370 V110" hl={hl} />
+        <Gd x={370} y={110} />
+        <Flow d="M134 85 H370 V110" color={over ? C.bad : C.acc} n={Math.max(1, Math.round(mA / 4))} dur={Math.max(0.6, 3 - mA / 10)} r={3.5} />
+        <Meter x={30} y={186} w={250} value={+mA.toFixed(1)} max={40} warn={20} label="电流（超过 20mA 就危险）" unit="mA" />
+      </Sheet>
     </Fig>
   );
 }
@@ -117,6 +129,7 @@ function ButtonFig() {
   const level = pull === 'none' ? (down ? 0 : noise > 0.5 ? 1 : 0) : down ? 0 : 1;
   const bounce = 'M20 60 H120 V110 H126 V60 H132 V110 H140 V70 H146 V110 H500';
   const clean = 'M20 60 H170 V110 H500';
+  const net = pull === 'none' && !down ? C.ctl : undefined;
   return (
     <Fig
       controls={<>
@@ -124,29 +137,36 @@ function ButtonFig() {
         <button type="button" className="act" onPointerDown={() => setDown(true)} onPointerUp={() => setDown(false)} onPointerLeave={() => setDown(false)}>按住按钮</button>
         <Toggle on={debounce} onChange={setDebounce}>软件消抖</Toggle>
       </>}
-      caption={pull === 'none' ? <span className="bad">没有上拉，松开时引脚"悬空"，读到的值乱跳（看右上角）。手靠近都可能变。</span> : <>松开时上拉电阻把引脚拉到 1，按下时按钮把它接地变成 0。<b>按下 = 0</b> 和直觉相反，写代码时注意。{debounce ? ' 消抖后，抖动被忽略，只算一次按下。' : ' 下面那段是按下瞬间的"抖动"：机械触点会弹几下，程序可能以为你按了好几次。'}</>}
+      caption={pull === 'none' ? <span className="bad">没有上拉，松开时 PA0 "悬空"，读到的值乱跳（看右上角）。手靠近都可能变。</span> : <>松开时芯片内部的上拉电阻（约 40k）把 PA0 拉到 1，按下时 SW1 把它接到 GND 变成 0。<b>按下 = 0</b> 和直觉相反，写代码时注意。{debounce ? ' 消抖后，抖动被忽略，只算一次按下。' : ' 下面那段是按下瞬间的"抖动"：机械触点会弹几下，程序可能以为你按了好几次。'}</>}
     >
-      <svg viewBox="0 0 520 260">
-        <Box x={20} y={30} w={100} h={60} label="GPIO" sub="输入" dark />
-        <path d="M120 60 H230" stroke={C.ink} strokeWidth="2" />
-        {pull === 'up' && <><path d="M180 60 V40" stroke={C.ink} strokeWidth="2" /><Res x={180} y={24} v="" /><T x={210} y={20} a="start" fs={11}>上拉 → 3.3V</T></>}
-        <g transform="translate(230 60)">
-          <circle r="4" fill={C.ink} /><circle cx="50" r="4" fill={C.ink} />
-          <path d={down ? 'M0 0 L50 0' : 'M0 0 L44 -22'} stroke={C.ink} strokeWidth="3" style={{ transition: 'd .1s' }} />
-          <path d="M50 0 H100 V20" stroke={C.ink} strokeWidth="2" fill="none" />
-        </g>
-        <Gnd x={330} y={80} />
-        <g transform="translate(400 30)">
+      <Sheet w={520} h={320} title="按键输入" id="btn">
+        <Ic x={30} y={40} w={130} h={100} refd="U1" val="STM32F103" pins={[{ n: '', no: 10, side: 'r', at: 70 }]} />
+        <Note x={156} y={104} a="end" fs={10.5} c={S.ref}>PA0</Note>
+        {pull === 'up' && (
+          <g>
+            <rect x="92" y="46" width="44" height="72" rx="4" fill="none" stroke={S.pin} strokeDasharray="3 3" />
+            <Vcc x={114} y={64} n="VDD" />
+            <R x={114} y={86} rot={90} L={22} />
+            <W d="M114 108 V110 H160" />
+            <Note x={38} y={128} fs={10} c={S.pin}>内部上拉约 40k</Note>
+          </g>
+        )}
+        {pull === 'none' && <W d="M110 110 H160" dash="3 3" />}
+        <W d="M184 110 H250 V120" hl={net} />
+        <Btn x={250} y={150} rot={90} refd="SW1" val="按键" side={1} pressed={down} />
+        <Gd x={250} y={180} />
+        <Net x={196} y={110} n="KEY" hl={net} />
+        <g transform="translate(390 40)">
           <rect width="96" height="56" rx="10" fill={pull === 'none' ? C.ctl : level ? C.ok : C.acc} />
           <T x={48} y={24} c="#fff" fs={11}>程序读到</T>
           <T x={48} y={46} c="#fff" fs={20} w={700}>{level}</T>
         </g>
-        <g transform="translate(0 130)">
-          <T x={20} y={14} a="start" c={C.ink2} fs={12.5}>按下那一瞬间，引脚上的真实信号：</T>
+        <g transform="translate(0 175)">
+          <T x={20} y={20} a="start" c={C.ink2} fs={12}>按下那一瞬间，PA0 上的真实信号：</T>
           <path d={debounce ? clean : bounce} fill="none" stroke={debounce ? C.ok : C.ctl} strokeWidth="2.5" />
-          {!debounce && <T x={136} y={128} c={C.ctl} fs={11}>↑ 抖了好几下（几毫秒）</T>}
+          {!debounce && <T x={150} y={128} a="start" c={C.ctl} fs={11}>↑ 抖了好几下（几毫秒）</T>}
         </g>
-      </svg>
+      </Sheet>
     </Fig>
   );
 }
@@ -172,26 +192,38 @@ function LevelFig() {
       </>}
       caption={danger ? <span className="bad">直接连：5V 模块的高电平直接灌进 ESP32 的 3.3V 引脚，时间长了会烧。反过来 ESP32 的 3.3V 高电平，5V 模块也可能认不出来。</span> : mos ? <>两边各有一个上拉电阻，中间一个 MOS 管当"翻译"。<b>任何一边拉低，另一边也跟着变低；都不拉时，各自回到自己的电压</b>（左边 3.3V，右边 5V）。适合 I2C 这种两个方向都要传的线。</> : <>现在两边都是 0V，倒是没问题。但只要线变成高电平，就是 5V 进 3.3V 的引脚。</>}
     >
-      <svg viewBox="0 0 1000 300">
-        <Box x={30} y={110} w={150} h={80} label="ESP32" sub="3.3V 的引脚" dark />
-        <Box x={820} y={110} w={150} h={80} label="5V 模块" sub="5V 的引脚" />
-        <path d="M180 150 H380" stroke={danger ? C.bad : vL > 0 ? C.ok : C.dig} strokeWidth="3" />
-        <path d={mos ? 'M620 150 H820' : 'M380 150 H620 M620 150 H820'} stroke={vR > 0 ? (danger ? C.bad : C.ok) : C.dig} strokeWidth="3" />
+      <Sheet w={1000} h={300} title="双向电平转换" id="lvl">
+        <Ic x={40} y={100} w={110} h={110} refd="U1" val="ESP32（3.3V）" pins={[{ n: 'SDA', side: 'r', at: 58 }]} />
+        <Ic x={850} y={100} w={110} h={110} refd="U2" val="5V 模块" pins={[{ n: 'SDA', side: 'l', at: 58 }]} />
         {mos ? (
           <g>
-            <rect x="380" y="100" width="240" height="110" rx="12" fill={C.paper} stroke={C.ink} strokeWidth="1.5" />
-            <T x={500} y={128} c={C.ink} w={700} fs={14}>BSS138（N 沟道 MOS 管）</T>
-            <path d="M440 170 H470 M530 170 H560 M470 155 V185 M480 155 V185 M480 160 H520 M480 180 H520 M520 160 V180 M500 140 V155" stroke={C.ink} strokeWidth="2" fill="none" />
-            <T x={500} y={200} fs={11}>栅极接 3.3V</T>
-            <path d="M380 150 H440 V170 M620 150 H560 V170" stroke={C.ink} strokeWidth="2" fill="none" />
-            <Res x={300} y={80} v="10k → 3.3V" vert /><path d="M300 98 V150" stroke={C.ink} strokeWidth="1.5" />
-            <Res x={700} y={80} v="10k → 5V" vert /><path d="M700 98 V150" stroke={C.ink} strokeWidth="1.5" />
+            <W d="M174 158 H470" hl={danger ? C.bad : lowL ? C.dig : undefined} />
+            <W d="M530 158 H826" hl={lowR ? C.dig : undefined} />
+            <Vcc x={300} y={66} n="3V3" />
+            <R x={300} y={96} rot={90} refd="R1" val="10k" side={-1} />
+            <W d="M300 126 V158" hl={lowL ? C.dig : undefined} /><J x={300} y={158} hl={lowL ? C.dig : undefined} />
+            <Vcc x={700} y={66} n="5V" />
+            <R x={700} y={96} rot={90} refd="R2" val="10k" side={1} />
+            <W d="M700 126 V158" hl={lowR ? C.dig : undefined} /><J x={700} y={158} hl={lowR ? C.dig : undefined} />
+            <Mos x={500} y={150} rot={90} refd="Q1" val="BSS138" lx={540} ly={96} on={lowL || lowR} />
+            <W d="M500 120 V100" /><Vcc x={500} y={100} n="3V3" />
+            <Note x={470} y={182} a="middle" fs={10} c={S.pin}>S</Note>
+            <Note x={530} y={182} a="middle" fs={10} c={S.pin}>D</Note>
+            <Note x={512} y={116} fs={10} c={S.pin}>G</Note>
+            <Net x={200} y={158} n="SDA_3V3" />
+            <Net x={740} y={158} n="SDA_5V" />
           </g>
-        ) : <T x={500} y={140} c={C.mute}>一根线直接连过去</T>}
-        <g transform="translate(200 230)"><rect width="140" height="46" rx="10" fill={danger ? C.bad : vL > 0 ? C.ok : C.dig} /><T x={70} y={30} c="#fff" fs={18} w={700}>{vL}V</T></g>
-        <g transform="translate(660 230)"><rect width="140" height="46" rx="10" fill={vR > 0 ? C.ok : C.dig} /><T x={70} y={30} c="#fff" fs={18} w={700}>{vR}V</T></g>
+        ) : (
+          <g>
+            <W d="M174 158 H826" hl={danger ? C.bad : undefined} />
+            <Net x={440} y={158} n="SDA" />
+            <Note x={500} y={190} a="middle" fs={11.5} c={S.pin}>一根线直接连过去</Note>
+          </g>
+        )}
+        <Probe x={230} y={158} v={`${vL}V`} c={danger ? C.bad : vL > 0 ? C.ok : C.dig} dx={-30} dy={52} />
+        <Probe x={780} y={158} v={`${vR}V`} c={vR > 0 ? (danger ? C.bad : C.ok) : C.dig} dx={-30} dy={52} />
         {danger && <Mark x={190} y={110} />}
-      </svg>
+      </Sheet>
     </Fig>
   );
 }
@@ -215,45 +247,41 @@ function MosFig() {
       </>}
       caption={direct ? <span className="bad">GPIO 最多只能给二三十毫安，电机启动要几百毫安。直接接要么转不动，要么把引脚烧了。</span> : spike ? <span className="bad">关断瞬间，电机线圈"甩"出一个几十伏的尖峰，没有二极管就会打坏 MOS 管，甚至串回芯片。</span> : <>GPIO 只负责"开关"MOS 管，大电流从<b>电池 → 电机 → MOS 管 → 地</b>走，不经过芯片。{diode ? '电机两端反着并一个二极管，关断时让电流在圈里转掉，这叫续流二极管。' : '试试关掉二极管再关电机。'}</>}
     >
-      <svg viewBox="0 0 1000 340">
-        <Box x={30} y={200} w={130} h={70} label="ESP32" sub="GPIO" dark />
-        <Box x={560} y={20} w={130} h={50} label="电池 6V" />
-        <path d="M625 70 V100" stroke={C.ink} strokeWidth="2.2" />
-        <g transform="translate(580 100)">
-          <circle cx="45" cy="45" r="42" fill={C.paper} stroke={C.ink} strokeWidth="2" />
-          <T x={45} y={52} c={C.ink} w={700} fs={18}>M</T>
-          {on && !direct && <g style={{ transformOrigin: '45px 45px', animation: 'spin 0.6s linear infinite' }}><path d="M45 10 V22" stroke={C.acc} strokeWidth="3" /></g>}
-        </g>
-        {!direct && diode && (
-          <g>
-            <path d="M625 100 H730 V122 M730 168 V190 H625" stroke={C.ink} strokeWidth="1.6" fill="none" />
-            <path d="M718 162 L742 162 L730 140 Z M716 140 H744" fill={C.ink} stroke={C.ink} strokeWidth="1.6" />
-            <T x={752} y={150} a="start" fs={11.5}>续流二极管</T>
-          </g>
-        )}
-        <path d="M625 190 V230" stroke={spike ? C.bad : C.ink} strokeWidth={spike ? 4 : 2.2} />
-        {spike && <g className="blink"><path d="M640 205 l18 -22 l-6 16 l18 -10 l-14 26" fill={C.bad} /><T x={690} y={215} a="start" c={C.bad} w={700} fs={14}>几十伏尖峰！</T></g>}
+      <Sheet w={1000} h={390} title="低边开关驱动电机" id="mot">
+        <Ic x={40} y={180} w={110} h={90} refd="U1" val="ESP32" pins={[{ n: 'GPIO', side: 'r', at: 45 }]} />
+        <Motor x={600} y={150} refd="M1" val="直流电机" spin={on && !direct} />
         {direct ? (
           <>
-            <path d="M160 235 H400 V145 H580" stroke={on ? C.bad : C.ink} strokeWidth="2.2" fill="none" />
-            {on && <Mark x={300} y={235} />}
+            <W d="M174 225 H420 V60 H600 V116" hl={on ? C.bad : undefined} />
+            <W d="M600 184 V300" /><Gd x={600} y={300} />
+            {on && <Mark x={300} y={225} />}
           </>
         ) : (
           <>
-            <path d="M160 235 H360" stroke={C.ink} strokeWidth="2" /><Res x={390} y={235} v="100Ω" />
-            <path d="M420 235 H540" stroke={on ? C.acc : C.ink} strokeWidth="2.2" />
-            <g transform="translate(540 205)">
-              <rect width="120" height="80" rx="10" fill={on ? C.acc : C.dark} style={{ transition: 'fill .2s' }} />
-              <T x={60} y={34} c="#fff" w={700} fs={14}>MOS 管</T>
-              <T x={60} y={56} c="#e8dfcc" fs={11}>AO3400 · {on ? '导通' : '断开'}</T>
-            </g>
-            <path d="M600 285 V305" stroke={C.ink} strokeWidth="2" /><Gnd x={600} y={305} />
-            <path d="M480 235 V270" stroke={C.ink} strokeWidth="1.4" /><Res x={480} y={290} v="10k 下拉" vert />
-            {on && <Flow d="M625 70 V100 M625 100 V190 V285" color={C.ok} n={5} dur={1.2} />}
+            <Batt x={820} y={150} refd="B1" val="6V" />
+            <W d="M820 120 V60 H600 V116" />
+            <W d="M820 180 V200" /><Gd x={820} y={200} />
+            <W d="M600 184 V234" hl={spike ? C.bad : undefined} />
+            <Mos x={592} y={264} refd="Q1" val={`AO3400 · ${on ? '导通' : '断开'}`} lx={630} ly={268} on={on} />
+            <W d="M600 294 V300" /><Gd x={600} y={300} />
+            {diode && <>
+              <W d="M600 96 H680 V124" /><J x={600} y={96} />
+              <D x={680} y={150} rot={-90} kind="sk" refd="D1" val="续流二极管" side={1} />
+              <W d="M680 176 V210 H600" /><J x={600} y={210} />
+            </>}
+            <W d="M174 225 H200 V264 H230" />
+            <R x={260} y={264} refd="R1" val="100Ω" />
+            <W d="M290 264 H562" hl={on ? C.acc : undefined} />
+            <J x={480} y={264} />
+            <W d="M480 264 V274" />
+            <R x={480} y={300} rot={90} L={26} refd="R2" val="10k 下拉" side={-1} />
+            <Gd x={480} y={326} />
+            <Net x={330} y={264} n="GATE" />
+            {on && <Flow d="M820 120 V60 H600 V294" color={C.ok} n={5} dur={1.2} />}
+            {spike && <g className="blink"><path d="M620 205 l18 -22 l-6 16 l18 -10 l-14 26" fill={C.bad} /><T x={712} y={240} a="start" c={C.bad} w={700} fs={14}>几十伏尖峰！</T></g>}
           </>
         )}
-        <style>{'@keyframes spin { to { transform: rotate(360deg); } }'}</style>
-      </svg>
+      </Sheet>
     </Fig>
   );
 }
@@ -294,30 +322,40 @@ function I2cFig() {
       </>}
       caption={hasR && tooSmall ? <span className="bad">电阻太小（{r.toFixed(1)}kΩ）：设备拉低时要吸收 (3.3 − 0.4)V ÷ R ≈ {(2.9 / r).toFixed(1)}mA，超过 I2C 规定的 3mA，可能拉不到 0.4V 以下，读成 1。下限约 {rMin.toFixed(1)}kΩ。</span> : !hasR ? <span className="bad">没有上拉电阻：I2C 的设备只会"往下拉"，不会"往上推"，线一直是不确定的 ?，屏幕点不亮。</span> : slow ? <span className="bad">电阻太大，线"爬"回高电平太慢：上升时间 ≈ 0.85 × R × C = {Math.round(tr)}ns，{speed}kHz 下最多 {limit}ns。按现在 {cb}pF 的线上电容，电阻最大约 {rMax(limit).toFixed(1)}kΩ。</span> : <>允许范围约 <b>{rMin.toFixed(1)}k～{rMax(limit).toFixed(1)}kΩ</b>（下限：设备最多吸 3mA；上限：上升时间 ≤ {limit}ns，按 {cb}pF 线上电容）。现在上升时间 {Math.round(tr)}ns。I2C 上每个设备都只会把线<b>拉到 0</b>，松手后靠上拉电阻把线拉回 1。所以<b>谁都能说话，也不会两个人"打架"短路</b>。点下面的设备试试拉低。常用 4.7kΩ；很多模块板上已经自带了。</>}
     >
-      <svg viewBox="0 0 1000 360">
-        <T x={20} y={34} a="start" c={C.ink} w={600} fs={14}>SDA 数据线</T>
-        <path d="M100 70 H900" stroke={lvl === '1' ? C.ok : lvl === '0' ? C.dig : C.ctl} strokeWidth="4" />
-        {hasR && <><path d="M140 70 V50" stroke={C.ink} strokeWidth="1.6" /><Res x={140} y={34} v="" /><T x={170} y={30} a="start" fs={11.5}>{r.toFixed(1)}kΩ → 3.3V</T></>}
+      <Sheet w={1000} h={420} title="I2C 总线上拉" id="i2c">
+        <W d="M100 110 H900" hl={lvl === '1' ? C.ok : lvl === '0' ? C.dig : C.ctl} />
+        <Net x={104} y={110} n="SDA" />
+        {hasR && <>
+          <Vcc x={160} y={36} n="3V3" />
+          <R x={160} y={66} rot={90} refd="R1" val={`${r.toFixed(1)}k`} side={1} />
+          <W d="M160 96 V110" /><J x={160} y={110} />
+        </>}
         {devs.map(([k2, name], i) => {
-          const x = 300 + i * 220;
+          const x = 330 + i * 220;
           const p = pulls[k2];
           return (
             <g key={k2} className={`hot ${p ? 'on' : ''}`} onClick={() => setPulls({ ...pulls, [k2]: !p })}>
-              <rect className="ring" x={x - 74} y={64} width="148" height="150" rx="12" />
-              <path d={`M${x} 70 V100`} stroke={C.ink} strokeWidth="1.6" />
-              <path d={p ? `M${x} 100 L${x} 130` : `M${x} 100 L${x + 16} 124`} stroke={C.ink} strokeWidth="2.4" />
-              <path d={`M${x} 130 V140`} stroke={C.ink} strokeWidth="1.6" /><Gnd x={x} y={140} />
-              <Box x={x - 60} y={168} w={120} h={40} label={name} sub={p ? '正在拉低' : '松手'} dark={p} />
+              <rect className="ring" x={x - 86} y={124} width="172" height="170" rx="10" />
+              <J x={x} y={110} />
+              <W d={`M${x} 110 V146`} />
+              <Ic x={x - 70} y={170} w={140} h={110} refd={`U${i + 1}`} val={name} pins={[{ n: '', side: 't', at: 70 }]} />
+              <Note x={x + 6} y={184} fs={10} c={S.ref}>SDA</Note>
+              <Mos x={x - 8} y={210} on={p} hl={p ? C.dig : undefined} />
+              <path d={`M${x - 38} 210 H${x - 56}`} stroke={S.sym} strokeWidth="1.4" />
+              <Note x={x - 58} y={204} a="end" fs={9.5} c={S.pin}>{p ? '1' : '0'}</Note>
+              <Gd x={x} y={240} />
+              <Note x={x + 64} y={274} a="end" fs={10.5} c={p ? C.dig : S.pin} w={700}>{p ? '正在拉低' : '松手'}</Note>
             </g>
           );
         })}
-        <g transform="translate(910 50)"><rect width="70" height="44" rx="10" fill={lvl === '1' ? C.ok : lvl === '0' ? C.dig : C.ctl} /><T x={35} y={30} c="#fff" w={700} fs={20}>{lvl}</T></g>
-        <g transform="translate(240 160) scale(0.85)" opacity={hasR ? 1 : 0}>
+        <g transform="translate(910 88)"><rect width="70" height="44" rx="10" fill={lvl === '1' ? C.ok : lvl === '0' ? C.dig : C.ctl} /><T x={35} y={30} c="#fff" w={700} fs={20}>{lvl}</T></g>
+        <g transform="translate(140 175) scale(0.85)" opacity={hasR ? 1 : 0}>
           <path d={d} fill="none" stroke={slow ? C.bad : C.acc} strokeWidth="3.5" />
         </g>
-        <T x={20} y={300} a="start" fs={11.5} c={C.ink2}>线上的波形 →</T>
-        <T x={20} y={320} a="start" fs={11}>电阻越大，上升沿越"圆"</T>
-      </svg>
+        <T x={20} y={330} a="start" fs={11.5} c={C.ink2}>线上的波形 →</T>
+        <T x={20} y={350} a="start" fs={11}>电阻越大，上升沿越"圆"</T>
+        <Note x={20} y={300} fs={10.5} c={S.pin}>每个设备的 SDA 脚里面是一个开漏 N 管：只能拉低</Note>
+      </Sheet>
     </Fig>
   );
 }
@@ -343,31 +381,50 @@ function ProtFig() {
       </>}
       caption={boom ? <span className="bad">{p.bad}</span> : <>{p.good}</>}
     >
-      <svg viewBox="0 0 1000 260">
+      <Sheet w={1000} h={290} title="保护电路" id="prt">
         {sc === 'esd' ? (
-          <g transform="translate(40 70)">
-            <path d="M0 60 q20 -60 60 -40 q30 10 40 40 z" fill="#e8c9a8" stroke={C.ink} strokeWidth="1.5" />
-            <path d="M110 50 l20 -10 l-6 14 l22 -6" stroke={C.ctl} strokeWidth="3" fill="none" className="blink" />
-            <T x={70} y={110} fs={12}>手指 · 几千伏</T>
+          <g>
+            <Ic x={60} y={60} w={100} h={130} refd="J1" val="USB 接口" pins={[{ n: 'D+', side: 'r', at: 20 }, { n: 'GND', side: 'r', at: 110 }]} />
+            <path d="M30 40 l14 14 l-8 2 l14 14" stroke={C.ctl} strokeWidth="3" fill="none" className="blink" />
+            <Note x={20} y={30} fs={11.5} c={C.ctl} w={700}>手指 · 几千伏</Note>
           </g>
-        ) : <Box x={40} y={90} w={150} h={80} label={sc === 'rev' ? '电池（接反了）' : '电源'} sub={sc === 'rev' ? '− ↔ +' : '5V'} />}
-        <path d="M190 130 H380" stroke={boom ? C.bad : C.ink} strokeWidth="3" />
-        {boom && <Flow d="M190 130 H780" color={C.bad} n={6} dur={0.7} r={5} />}
-        <g opacity={prot ? 1 : 0.25}>
-          <rect x="380" y="90" width="190" height="80" rx="12" fill={prot ? C.acc : 'none'} stroke={prot ? 'none' : C.mute} strokeDasharray={prot ? undefined : '6 5'} />
-          <T x={475} y={126} c={prot ? '#fff' : C.mute} w={700} fs={15}>{p.part}</T>
-          <T x={475} y={148} c={prot ? '#e8f6f6' : C.mute} fs={11.5}>{p.partSub}</T>
-          {prot && sc === 'esd' && <><path d="M475 170 V210" stroke={C.ctl} strokeWidth="3" /><Gnd x={475} y={210} /><T x={505} y={204} a="start" c={C.ctl} fs={11.5}>静电从这里泄到地</T></>}
-        </g>
-        <path d="M570 130 H780" stroke={boom ? C.bad : C.ok} strokeWidth="3" />
-        <g transform="translate(780 70)">
-          <rect width="180" height="120" rx="14" fill={boom ? '#5a2a1e' : C.dark} />
-          <T x={90} y={56} c="#fff" w={700} fs={16}>你的板子</T>
-          <T x={90} y={82} c={boom ? '#ffb3a0' : '#b9e6c9'} fs={12.5}>{boom ? '坏了' : '安然无恙'}</T>
-          {boom && <g className="blink"><circle cx="150" cy="22" r="12" fill="#888" opacity=".6" /><circle cx="162" cy="8" r="9" fill="#999" opacity=".5" /></g>}
-        </g>
-        <Mark x={870} y={215} ok={!boom} />
-      </svg>
+        ) : (
+          <Batt x={120} y={140} rev={sc === 'rev'} refd="B1" val={sc === 'rev' ? '接反了' : '5V'} />
+        )}
+        {sc === 'esd' ? <W d="M184 170 H756" /> : <W d="M120 170 H756" />}
+        {sc === 'rev' || sc === 'short' ? (
+          prot ? <>
+            <W d="M120 110 V80 H370" hl={boom ? C.bad : undefined} />
+            {sc === 'rev' ? <D x={400} y={80} kind="sk" refd="D1" val="防反接二极管" L={30} />
+              : <F x={400} y={80} refd="F1" val="自恢复保险丝" />}
+            <W d="M430 80 H756" hl={C.ok} />
+          </> : <W d="M120 110 V80 H756" hl={C.bad} />
+        ) : (
+          <>
+            <W d="M184 80 H756" hl={boom ? C.bad : C.ok} />
+            {prot && <>
+              <J x={480} y={80} />
+              <W d="M480 80 V99" />
+              <D x={480} y={125} rot={90} kind="tvs" refd="D1" val="TVS 管" side={1} />
+              <W d="M480 151 V170" /><J x={480} y={170} />
+              <Flow d="M184 80 H480 V170" color={C.ctl} n={3} dur={0.9} r={4} />
+            </>}
+          </>
+        )}
+        {!prot && (
+          <g opacity="0.55">
+            <rect x="360" y="52" width={sc === 'esd' ? 160 : 80} height="56" rx="6" fill="none" stroke={S.pin} strokeDasharray="5 4" />
+            <Note x={sc === 'esd' ? 440 : 400} y={128} a="middle" fs={11} c={S.pin}>{p.part}？（{p.partSub}）</Note>
+          </g>
+        )}
+        {sc === 'short' && <><W d="M640 80 V170" hl={C.bad} dash="5 4" /><J x={640} y={80} /><J x={640} y={170} /><Note x={650} y={130} fs={12} c={C.bad} w={700}>短路</Note></>}
+        {boom && <Flow d="M190 80 H756" color={C.bad} n={6} dur={0.7} r={5} />}
+        <Ic x={780} y={50} w={170} h={140} refd="U1" val="" pins={[{ n: 'VIN', side: 'l', at: 30 }, { n: 'GND', side: 'l', at: 120 }]} />
+        <Note x={865} y={112} a="middle" fs={15} w={700} c={S.ref}>你的板子</Note>
+        <Note x={865} y={136} a="middle" fs={12.5} w={700} c={boom ? C.bad : C.ok}>{boom ? '坏了' : '安然无恙'}</Note>
+        {boom && <g className="blink"><circle cx="930" cy="40" r="12" fill="#888" opacity=".6" /><circle cx="942" cy="26" r="9" fill="#999" opacity=".5" /></g>}
+        <Mark x={865} y={228} ok={!boom} />
+      </Sheet>
     </Fig>
   );
 }
