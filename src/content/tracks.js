@@ -105,10 +105,15 @@ export const TRACKS = [
   {
     id: 'parts', label: '器件', path: '/parts', prefix: '/parts',
     title: '常用器件', icon: 'parts',
-    lede: '电阻电容、管子、传感器、电机、屏幕、存储：每一种讲清楚怎么认、怎么选、怎么接。',
+    lede: '电阻电容、电感、管子、传感器、电机、屏幕、存储：每一种讲清楚怎么认、怎么选、怎么接。',
     items: [
       { to: '/parts/passive', t: '电阻电容', d: '看懂 103、104 和封装大小' },
+      { to: '/parts/rating', t: '耐压和余量', d: '24V 输入该选多少伏的元件' },
+      { to: '/parts/cap-pick', t: '电容怎么选', d: '材质、耐压、偏压掉容量' },
+      { to: '/parts/inductor', t: '电感怎么选', d: '饱和电流、温升电流、DCR' },
       { to: '/parts/semis', t: '二极管和管子', d: '1N4148、SS34、AO3400 们' },
+      { to: '/parts/diode-pick', t: '二极管怎么选', d: '肖特基、快恢复、稳压、TVS' },
+      { to: '/parts/stock', t: '家里备料', d: '该备哪些、为什么、干什么用' },
       { to: '/parts/sensors', t: '传感器', d: '温湿度、姿态、测距怎么接' },
       { to: '/parts/motors', t: '电机', d: '直流、舵机、步进怎么驱动' },
       { to: '/parts/display', t: '屏幕', d: 'OLED、彩屏、数码管和内存' },

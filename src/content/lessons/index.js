@@ -13,8 +13,10 @@ import { EXTRA as EXTRA0 } from './extra.jsx';
 import { CLOCK } from './clock.jsx';
 import { PIN } from './pin.jsx';
 import { PULL } from './pull.jsx';
+import { SELECT } from './select.jsx';
+import { STOCK } from './stock.jsx';
 
-const EXTRA = [PIN, ...EXTRA0, CLOCK, PULL];
+const EXTRA = [PIN, ...EXTRA0, CLOCK, PULL, ...SELECT, ...STOCK];
 
 // 所有课程：路径 → 内容。顺序就是"上一篇 / 下一篇"的顺序。
 const BASE = { ...logic1, ...logic2, ...mcu, ...circuit, ...power, ...bus, ...parts, ...pcb, ...debug, ...ai, ...project };
