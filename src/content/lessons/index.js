@@ -15,8 +15,11 @@ import { PIN } from './pin.jsx';
 import { PULL } from './pull.jsx';
 import { SELECT } from './select.jsx';
 import { STOCK } from './stock.jsx';
+import { MOSPICK } from './mospick.jsx';
+import { RUN } from './run.jsx';
+import { SCOPE } from './scope.jsx';
 
-const EXTRA = [PIN, ...EXTRA0, CLOCK, PULL, ...SELECT, ...STOCK];
+const EXTRA = [PIN, ...EXTRA0, CLOCK, PULL, ...SELECT, ...MOSPICK, ...STOCK, ...RUN, ...SCOPE];
 
 // 所有课程：路径 → 内容。顺序就是"上一篇 / 下一篇"的顺序。
 const BASE = { ...logic1, ...logic2, ...mcu, ...circuit, ...power, ...bus, ...parts, ...pcb, ...debug, ...ai, ...project };

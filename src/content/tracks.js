@@ -40,7 +40,7 @@ export const TRACKS = [
   {
     id: 'mcu', label: '外设', path: '/mcu', prefix: '/mcu',
     title: '片上外设：芯片里面的功能', icon: 'ram',
-    lede: 'GPIO、中断、定时器、ADC、DMA、低功耗……这些是 AI 写初始化代码时要配置的东西，配得对不对，你得看得懂。',
+    lede: 'GPIO、中断、定时器、ADC、DMA、低功耗、看门狗……这些是 AI 写初始化代码时要配置的东西，配得对不对，你得看得懂。',
     items: [
       { to: '/mcu/gpio', t: 'GPIO 模式', d: '推挽、开漏、上拉、下拉、浮空' },
       { to: '/mcu/pin-inside', t: '引脚内部', d: '寄存器怎么变成高低电平，MOS 管怎么开关' },
@@ -51,6 +51,8 @@ export const TRACKS = [
       { to: '/mcu/adc', t: 'ADC', d: '电压变数字，高电压要分压' },
       { to: '/mcu/dma', t: 'DMA', d: '让数据自己搬家' },
       { to: '/mcu/lowpower', t: '低功耗', d: '睡眠模式和电池续航' },
+      { to: '/mcu/watchdog', t: '看门狗', d: '程序卡死了，怎么自己恢复' },
+      { to: '/mcu/rtos', t: 'FreeRTOS', d: '任务、优先级、队列，几件事同时做' },
     ],
   },
   {
@@ -113,6 +115,7 @@ export const TRACKS = [
       { to: '/parts/inductor', t: '电感怎么选', d: '饱和电流、温升电流、DCR' },
       { to: '/parts/semis', t: '二极管和管子', d: '1N4148、SS34、AO3400 们' },
       { to: '/parts/diode-pick', t: '二极管怎么选', d: '肖特基、快恢复、稳压、TVS' },
+      { to: '/parts/mos-pick', t: 'MOS 管怎么选', d: '栅压够不够、发热多少' },
       { to: '/parts/stock', t: '家里备料', d: '该备哪些、为什么、干什么用' },
       { to: '/parts/sensors', t: '传感器', d: '温湿度、姿态、测距怎么接' },
       { to: '/parts/motors', t: '电机', d: '直流、舵机、步进怎么驱动' },
@@ -147,6 +150,7 @@ export const TRACKS = [
       { to: '/debug/serial-log', t: '串口日志', d: '怎么看、怎么复制给 AI' },
       { to: '/debug/multimeter', t: '万用表', d: '量电压、量通断，最该先买的工具' },
       { to: '/debug/logic-analyzer', t: '逻辑分析仪', d: '看清 I2C、SPI 线上到底发了什么' },
+      { to: '/debug/scope', t: '示波器', d: '看纹波、跌落、振铃，四个旋钮怎么调' },
     ],
   },
   {
